@@ -1,0 +1,407 @@
+/* =========================================================
+   Logic máy tính báo giá — KHÔNG cần sửa file này.
+   Muốn đổi giá: vào assets/prices.js
+   ========================================================= */
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const vnd = (n) => new Intl.NumberFormat('vi-VN').format(Math.max(0, Math.round(n))) + '₫';
+
+const DEFAULT_SERVICES = SERVICES.map((s) => s.id);
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+/* ---------- Trạng thái ---------- */
+const state = {
+  server: SERVERS[0].id,
+  ar: AR_TIERS[1].id,
+  speed: SPEEDS[0].id,
+  accounts: ACCOUNT_TIERS[0].id,
+  loyal: false,
+  qty: Object.fromEntries(DEFAULT_SERVICES.map((id) => [id, 0])),
+};
+
+/* ---------- Khởi tạo UI ---------- */
+function buildSelect(id, items) {
+  const el = $('#' + id);
+  el.innerHTML = items
+    .map((it) => `<option value="${it.id}">${it.label}</option>`)
+    .join('');
+  el.addEventListener('change', () => {
+    state[id] = el.value;
+    update();
+    save();
+  });
+}
+
+function buildServiceRows() {
+  const wrap = $('#svc-list');
+  wrap.innerHTML = SERVICES.map(
+    (s) => `
+    <div class="svc" data-id="${s.id}">
+      <div class="svc-main">
+        <div class="svc-name">
+          <span>${s.name}</span>
+          <span class="badge-off" hidden></span>
+        </div>
+        <div class="svc-desc">${s.desc}</div>
+        <div class="svc-price">Đơn giá: <b>${vnd(s.price)}</b> / ${s.per ? `${s.per}&nbsp;${s.unit}` : s.unit}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="stepper">
+          <button type="button" data-act="dec" aria-label="Giảm">−</button>
+          <input type="number" min="0" step="${s.step}" value="0" data-act="qty" aria-label="${s.name}" />
+          <button type="button" data-act="inc" aria-label="Tăng">+</button>
+        </div>
+        <span class="unit">${s.unit}</span>
+      </div>
+    </div>`
+  ).join('');
+
+  $$('.svc', wrap).forEach((row) => {
+    const id = row.dataset.id;
+    const svc = SERVICES.find((s) => s.id === id);
+    const input = $('input', row);
+
+    const setQty = (v) => {
+      const n = Number(v) || 0;
+      state.qty[id] = n === 0 ? 0 : clamp(n, svc.min, 99999);
+      input.value = state.qty[id];
+      update();
+      save();
+    };
+
+    row.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (btn) {
+        const act = btn.dataset.act;
+        const cur = state.qty[id];
+        if (act === 'inc') setQty(cur === 0 ? svc.def : cur + svc.step);
+        if (act === 'dec') setQty(cur === 0 ? 0 : Math.max(0, cur - svc.step));
+        return;
+      }
+      if (e.target.closest('.svc-main')) setQty(state.qty[id] > 0 ? 0 : svc.def);
+    });
+
+    input.addEventListener('change', () => setQty(input.value));
+    input.addEventListener('click', (e) => e.stopPropagation());
+  });
+}
+
+function buildPriceCards() {  $('#price-grid').innerHTML = SERVICES.map(
+    (s) => `
+    <article class="price-card">
+      <h3>${s.name}</h3>
+      <p>${s.desc}</p>
+      <div class="amount">${vnd(s.price)} <small>/ ${s.per ? `${s.per}&nbsp;${s.unit}` : s.unit}</small></div>
+    </article>`
+  ).join('');
+}
+
+/* ---------- Tính toán ---------- */
+function buildPresets() {
+  const wrap = $('#presets');
+  if (!wrap) return;
+  wrap.innerHTML = PRESETS.map(
+    (p, i) => `<button type="button" class="chip" data-preset="${i}">${p.label}</button>`
+  ).join('');
+
+  wrap.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-preset]');
+    if (!btn) return;
+    const preset = PRESETS[Number(btn.dataset.preset)];
+    state.qty = Object.fromEntries(DEFAULT_SERVICES.map((id) => [id, 0]));
+    Object.entries(preset.qty).forEach(([id, v]) => {
+      const svc = SERVICES.find((s) => s.id === id);
+      if (svc) state.qty[id] = v;
+    });
+    syncInputs();
+    update();
+    save();
+    toast(`Đã chọn: ${preset.label}`);
+  });
+}
+
+function syncInputs() {
+  $$('.svc').forEach((row) => {
+    const input = $('input', row);
+    input.value = state.qty[row.dataset.id] ?? 0;
+  });
+}
+
+function calculate() {
+  const selServer = SERVERS.find((x) => x.id === state.server);
+  const selAr = AR_TIERS.find((x) => x.id === state.ar);
+  const selSpeed = SPEEDS.find((x) => x.id === state.speed);
+  const selAcc = ACCOUNT_TIERS.find((x) => x.id === state.accounts);
+
+  const items = SERVICES.filter((s) => state.qty[s.id] > 0).map((s) => ({
+    svc: s,
+    qty: state.qty[s.id],
+    total: (state.qty[s.id] * s.price) / (s.per || 1),
+  }));
+
+  const subtotal = items.reduce((a, b) => a + b.total, 0);
+  const dailyDays = state.qty.daily || 0;
+  // Gói dài (≥7 ngày ủy thác) không thể "hỏa tốc" → bỏ hệ số tốc độ, tránh báo giá vô lý
+  const speedFactor = dailyDays >= 7 ? 1 : selSpeed.factor;
+  const factor = selServer.factor * selAr.factor * speedFactor * selAcc.factor;
+  const afterFactors = subtotal * factor;
+
+  const discounts = [];
+  const longTerm = DISCOUNTS.longTerm.find((d) => dailyDays >= d.minDays);
+  if (longTerm && items.length) discounts.push({ ...longTerm, kind: 'long' });
+
+  const combo = DISCOUNTS.combo.find((d) => items.length >= d.minServices);
+  if (combo) discounts.push({ ...combo, kind: 'combo' });
+
+  if (state.loyal) discounts.push({ ...DISCOUNTS.loyal, kind: 'loyal' });
+
+  const pct = Math.min(30, discounts.reduce((a, d) => a + d.percent, 0));
+  const discountAmount = afterFactors * (pct / 100);
+  const total = Math.round((afterFactors - discountAmount) / 1000) * 1000;
+
+  // ETA
+  const minutes = items.reduce((a, it) => a + it.qty * it.svc.minPerUnit, 0);
+  let days = Math.max(items.length ? 1 : 0, Math.ceil(minutes / (SHOP.minutesPerDay * selAcc.count)));
+  if (dailyDays < 7) {
+    if (state.speed === 'fast') days = Math.min(days, 2);
+    if (state.speed === 'rush') days = Math.min(days, 1);
+  }
+
+  return {
+    items, subtotal, factor, afterFactors, discounts, pct, discountAmount, total, days,
+    deposit: Math.round((total * SHOP.depositPercent) / 100 / 500) * 500,
+    selServer, selAr, selSpeed, selAcc,
+  };
+}
+
+/* ---------- Render kết quả ---------- */
+function renderQuote(c) {
+  const lines = $('#q-lines');
+  if (!c.items.length) {
+    lines.innerHTML = `<div class="q-empty">Chọn ít nhất 1 dịch vụ ở cột bên trái để xem báo giá</div>`;
+  } else {
+    lines.innerHTML = c.items
+      .map(
+        (it) => `
+      <div class="q-line">
+        <span class="n"><b>${it.svc.name}</b> × ${it.qty} ${it.svc.unit}</span>
+        <span class="v">${vnd(it.total)}</span>
+      </div>`
+      )
+      .join('');
+  }
+
+  $('#q-subtotal').textContent = vnd(c.subtotal);
+
+  const factorRow = $('#row-factor');
+  const factorDelta = c.afterFactors - c.subtotal;
+  if (Math.abs(factorDelta) >= 500) {
+    factorRow.hidden = false;
+    $('#q-factor-label').textContent = `Hệ số (server / AR / tốc độ / số acc) ×${c.factor.toFixed(2)}`;
+    $('#q-factor').textContent = (factorDelta > 0 ? '+' : '−') + vnd(Math.abs(factorDelta));
+  } else {
+    factorRow.hidden = true;
+  }
+
+  const discWrap = $('#q-discounts');
+  discWrap.innerHTML = c.discounts.length
+    ? c.discounts
+        .map(
+          (d) => `<div class="row disc"><span>${d.label} (−${d.percent}%)</span><b>−${vnd(
+            (c.afterFactors * d.percent) / 100
+          )}</b></div>`
+        )
+        .join('')
+    : `<div class="row"><span>Chiết khấu</span><b>—</b></div>`;
+
+  $('#q-total').textContent = c.items.length ? vnd(c.total) : '0₫';
+  $('#q-deposit').textContent = c.items.length ? vnd(c.deposit) : '0₫';
+  $('#q-eta').textContent = c.items.length ? `~${c.days} ngày` : '—';
+  $('#q-context').textContent = `${c.selServer.label} · ${c.selAr.label} · ${c.selAcc.label}`;
+
+  $('#q-valid').textContent = `Hiệu lực ${SHOP.quoteValidDays} ngày`;
+
+  const speedNote = $('#q-speed-note');
+  const longPack = (state.qty.daily || 0) >= 7 && state.speed !== 'normal';
+  speedNote.hidden = !longPack;
+  speedNote.textContent = longPack
+    ? `Gói từ 7 ngày chạy theo lịch, không áp phụ phí ${state.speed === 'rush' ? 'hỏa tốc' : 'nhanh'}.`
+    : '';
+}
+
+function update() {
+  // đồng bộ class "đang chọn" + input value
+  $$('.svc').forEach((row) => {
+    const id = row.dataset.id;
+    const on = state.qty[id] > 0;
+    row.classList.toggle('on', on);
+    const input = $('input', row);
+    if (document.activeElement !== input) input.value = state.qty[id];
+  });
+  renderQuote(calculate());
+  saveUrl();
+}
+
+/* ---------- Lưu / chia sẻ ---------- */
+const LS_KEY = 'genshin-quote-v1';
+
+function save() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+  } catch (_) {}
+}
+
+function saveUrl() {
+  try {
+    const json = JSON.stringify(state);
+    const b64 = btoa(unescape(encodeURIComponent(json))).replace(/=+$/, '');
+    history.replaceState(null, '', `#q=${b64}`);
+  } catch (_) {}
+}
+
+function loadState() {
+  let raw = null;
+  const m = location.hash.match(/^#q=(.+)$/);
+  if (m) {
+    try {
+      raw = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    } catch (_) {}
+  }
+  if (!raw) {
+    try {
+      raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    } catch (_) {}
+  }
+  if (!raw) {
+    // Lần đầu truy cập: hiện sẵn gói phổ biến nhất để khách thấy ngay báo giá mẫu
+    Object.entries(PRESETS[0].qty).forEach(([id, v]) => {
+      if (id in state.qty) state.qty[id] = v;
+    });
+    return;
+  }
+  Object.assign(state, {
+    server: raw.server ?? state.server,
+    ar: raw.ar ?? state.ar,
+    speed: raw.speed ?? state.speed,
+    accounts: raw.accounts ?? state.accounts,
+    loyal: !!raw.loyal,
+  });
+  if (raw.qty) state.qty = { ...state.qty, ...raw.qty };
+}
+
+function syncControls() {
+  ['server', 'ar', 'speed', 'accounts'].forEach((id) => {
+    const el = $('#' + id);
+    if (el) el.value = state[id];
+  });
+  const loyal = $('#loyal');
+  if (loyal) loyal.checked = state.loyal;
+  $$('.svc').forEach((row) => {
+    const input = $('input', row);
+    input.value = state.qty[row.dataset.id] ?? 0;
+  });
+}
+
+/* ---------- Xuất báo giá ---------- */
+function quoteText() {
+  const c = calculate();
+  const L = [];
+  L.push(`BÁO GIÁ — ${SHOP.name.toUpperCase()}`);
+  L.push(`${c.selServer.label} · ${c.selAr.label} · ${c.selSpeed.label} · ${c.selAcc.label}`);
+  L.push('--------------------------------');
+  c.items.forEach((it) =>
+    L.push(`• ${it.svc.name} × ${it.qty} ${it.svc.unit}: ${vnd(it.total)}`)
+  );
+  L.push('--------------------------------');
+  L.push(`Tạm tính: ${vnd(c.subtotal)}`);
+  if (Math.abs(c.afterFactors - c.subtotal) >= 500)
+    L.push(`Hệ số (×${c.factor.toFixed(2)}): ${vnd(c.afterFactors)}`);
+  c.discounts.forEach((d) =>
+    L.push(`Chiết khấu ${d.label} (−${d.percent}%): −${vnd((c.afterFactors * d.percent) / 100)}`)
+  );
+  L.push(`TỔNG: ${vnd(c.total)}`);
+  L.push(`Đặt cọc ${SHOP.depositPercent}%: ${vnd(c.deposit)}`);
+  L.push(`Thời gian dự kiến: ~${c.days} ngày`);
+  L.push('');
+  L.push(`Báo giá có hiệu lực ${SHOP.quoteValidDays} ngày. Hotline: ${SHOP.hotline}`);
+  return L.join('\n');
+}
+
+async function copyText(text, msg) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  toast(msg);
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ---------- Boot ---------- */
+function init() {
+  buildSelect('server', SERVERS);
+  buildSelect('ar', AR_TIERS);
+  buildSelect('speed', SPEEDS);
+  buildSelect('accounts', ACCOUNT_TIERS);
+  buildServiceRows();
+  buildPresets();
+  buildPriceCards();
+
+  loadState();
+  syncControls();
+
+  $('#loyal').addEventListener('change', (e) => {
+    state.loyal = e.target.checked;
+    update();
+    save();
+  });
+
+  $('#btn-copy').addEventListener('click', () => {
+    if (!calculate().items.length) return toast('Chọn dịch vụ trước đã nhé');
+    copyText(quoteText(), 'Đã sao chép báo giá — dán vào Zalo/Discord');
+  });
+
+  $('#btn-share').addEventListener('click', () => {
+    saveUrl();
+    copyText(location.href, 'Đã sao chép link báo giá');
+  });
+
+  $('#btn-print').addEventListener('click', () => window.print());
+
+  $('#btn-reset').addEventListener('click', () => {
+    state.qty = Object.fromEntries(DEFAULT_SERVICES.map((id) => [id, 0]));
+    state.loyal = false;
+    $('#loyal').checked = false;
+    update();
+    save();
+    toast('Đã xoá lựa chọn');
+  });
+
+  // hotline / zalo từ config
+  $$('[data-shop="hotline"]').forEach((el) => (el.textContent = SHOP.hotline));
+  $$('[data-shop="name"]').forEach((el) => (el.textContent = SHOP.name));
+  $$('[data-shop="tagline"]').forEach((el) => (el.textContent = SHOP.tagline));
+  $$('[data-shop="zalo"]').forEach((el) => (el.href = SHOP.zalo));
+  $$('[data-shop="discord"]').forEach((el) => (el.href = SHOP.discord));
+  $$('[data-shop="valid"]').forEach((el) => (el.textContent = SHOP.quoteValidDays));
+
+  update();
+}
+
+document.addEventListener('DOMContentLoaded', init);
