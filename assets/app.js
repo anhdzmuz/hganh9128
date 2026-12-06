@@ -29,6 +29,7 @@ const SERVERS = SITE.servers;
 const AR_TIERS = SITE.arTiers;
 const SPEEDS = SITE.speeds;
 const ACCOUNT_TIERS = SITE.accounts;
+const REF = SITE.referral || { enabled: false, codes: [], endpoint: '' };
 
 /* ---------- Trạng thái ---------- */
 const state = {
@@ -37,8 +38,12 @@ const state = {
   speed: SPEEDS[0].id,
   accounts: ACCOUNT_TIERS[0].id,
   loyal: false,
+  ref: '',
   qty: Object.fromEntries(SERVICES.map((s) => [s.id, 0])),
 };
+
+let refInfo = null;   // mã hợp lệ đang áp dụng
+let refError = false; // mã nhập vào nhưng không hợp lệ
 
 /* ---------- Render text / UI ---------- */
 function applyTexts() {
@@ -67,6 +72,9 @@ function applyTexts() {
   txt('servicesHint', t.servicesHint);
   txt('loyalLabel', t.loyalLabel);
   txt('loyalDesc', t.loyalDesc);
+  txt('refTitle', t.refTitle);
+  txt('refHint', t.refHint);
+  txt('voucherText', t.voucherText);
   txt('quoteTitle', t.quoteTitle);
   txt('quoteNote', t.quoteNote);
   txt('policyTitle', t.policyTitle);
@@ -201,6 +209,95 @@ function buildPriceCards() {
   ).join('');
 }
 
+/* ---------- Mã giới thiệu / voucher ---------- */
+function findLocalCode(code) {
+  const c = (REF.codes || []).find((x) => String(x.code || '').trim().toUpperCase() === code);
+  if (!c) return null;
+  if (c.active === false || String(c.active).toLowerCase() === 'false') return null;
+  if (c.expires && new Date(c.expires) < new Date()) return null;
+  if (Number(c.maxUses) > 0 && Number(c.uses || 0) >= Number(c.maxUses)) return null;
+  return {
+    ok: true,
+    code: String(c.code).toUpperCase(),
+    type: c.type || 'referral',
+    percent: Number(c.percent ?? REF.percent) || 0,
+    reward: Number(c.reward ?? REF.rewardPercent) || 0,
+    owner: c.owner || '',
+  };
+}
+
+function checkRemote(code) {
+  const cb = 'refCb' + Date.now().toString(36);
+  let done = false;
+  const s = document.createElement('script');
+  const cleanup = () => {
+    delete window[cb];
+    if (s.parentNode) s.remove();
+  };
+  window[cb] = (res) => {
+    if (done) return;
+    done = true;
+    cleanup();
+    setRefInfo(res && res.ok ? res : null, !res || !res.ok);
+  };
+  s.onerror = () => {
+    if (done) return;
+    done = true;
+    cleanup();
+    setRefInfo(null, true);
+  };
+  s.src = `${REF.endpoint}?action=check&code=${encodeURIComponent(code)}&callback=${cb}`;
+  document.head.appendChild(s);
+  setTimeout(() => {
+    if (done) return;
+    done = true;
+    cleanup();
+    setRefInfo(null, true);
+  }, 8000);
+}
+
+function applyRef(raw) {
+  const code = String(raw || '').trim().toUpperCase();
+  state.ref = code;
+  const input = $('#ref-input');
+  if (input) input.value = code;
+
+  if (!code) return setRefInfo(null, false);
+  if (!REF.enabled) return setRefInfo(null, true);
+
+  const local = findLocalCode(code);
+  if (local) return setRefInfo(local, false);
+  if (REF.endpoint) return checkRemote(code);
+  return setRefInfo(null, true);
+}
+
+function setRefInfo(info, isError) {
+  refInfo = info && info.ok ? info : null;
+  refError = !!isError;
+  renderRef();
+  update();
+}
+
+function renderRef() {
+  const box = $('#ref-msg');
+  if (!box) return;
+  const t = SITE.texts || {};
+  if (refInfo) {
+    const reward = refInfo.type === 'referral' && refInfo.reward > 0
+      ? `<div class="ref-extra">Người giới thiệu bạn nhận voucher −${refInfo.reward}% cho đơn sau</div>`
+      : '';
+    box.innerHTML = `<div class="ref-ok"><span>${t.refApplied || 'Đã áp dụng'}: <b>${
+      refInfo.code
+    }</b> (−${refInfo.percent}%)</span><button type="button" id="ref-clear">${
+      t.refRemove || 'Bỏ mã'
+    }</button></div>${reward}`;
+  } else if (refError) {
+    box.innerHTML = `<div class="ref-bad">${t.refInvalid || 'Mã không hợp lệ.'}</div>`;
+  } else {
+    box.innerHTML = '';
+  }
+}
+
 /* ---------- Tính toán ---------- */
 function calculate() {
   const selServer = SERVERS.find((x) => x.id === state.server) || SERVERS[0];
@@ -229,6 +326,14 @@ function calculate() {
   if (combo) discounts.push({ ...combo, kind: 'combo' });
 
   if (state.loyal && DISCOUNTS.loyal) discounts.push({ ...DISCOUNTS.loyal, kind: 'loyal' });
+
+  if (refInfo && refInfo.percent > 0) {
+    discounts.push({
+      label: `${refInfo.type === 'voucher' ? 'Voucher' : 'Mã giới thiệu'} ${refInfo.code}`,
+      percent: refInfo.percent,
+      kind: 'ref',
+    });
+  }
 
   const pct = Math.min(30, discounts.reduce((a, d) => a + d.percent, 0));
   const discountAmount = afterFactors * (pct / 100);
@@ -360,6 +465,7 @@ function loadState() {
   state.speed = pick(SPEEDS, raw.speed);
   state.accounts = pick(ACCOUNT_TIERS, raw.accounts);
   state.loyal = !!raw.loyal;
+  state.ref = String(raw.ref || '').toUpperCase();
   if (raw.qty) {
     Object.keys(state.qty).forEach((id) => {
       if (typeof raw.qty[id] === 'number') state.qty[id] = raw.qty[id];
@@ -385,6 +491,7 @@ function quoteText() {
   const L = [];
   L.push(`BÁO GIÁ — ${SHOP.name.toUpperCase()}`);
   L.push(`${c.selServer.label} · ${c.selAr.label} · ${c.selSpeed.label} · ${c.selAcc.label}`);
+  if (refInfo) L.push(`Mã ${refInfo.type === 'voucher' ? 'voucher' : 'giới thiệu'}: ${refInfo.code}`);
   L.push('--------------------------------');
   c.items.forEach((it) => L.push(`• ${it.svc.name} × ${it.qty} ${it.svc.unit}: ${vnd(it.total)}`));
   L.push('--------------------------------');
@@ -442,6 +549,26 @@ function init() {
 
   loadState();
   syncInputs();
+
+  // mã giới thiệu: ưu tiên ?ref= trên URL, sau đó mã đã lưu
+  const urlRef = new URLSearchParams(location.search).get('ref');
+  const initialRef = urlRef || state.ref;
+  if (initialRef) applyRef(initialRef);
+  else renderRef();
+
+  $('#ref-apply').addEventListener('click', () => applyRef($('#ref-input').value));
+  $('#ref-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyRef($('#ref-input').value);
+    }
+  });
+  $('#ref-msg').addEventListener('click', (e) => {
+    if (e.target.id === 'ref-clear') {
+      $('#ref-input').value = '';
+      applyRef('');
+    }
+  });
 
   $('#loyal').addEventListener('change', (e) => {
     state.loyal = e.target.checked;

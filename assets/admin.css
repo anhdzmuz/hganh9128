@@ -67,8 +67,9 @@ body.admin { min-height: 100vh; }
 .a-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .a-card-head h3 { margin: 0; font-size: 14.5px; }
 .a-card-head .spacer { flex: 1; }
-.a-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.a-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: start; }
 .a-grid .wide { grid-column: 1 / -1; }
+.a-grid .row-actions { align-self: end; padding-bottom: 4px; }
 .fld-wrap { display: block; min-width: 0; }
 .fld-lbl {
   display: flex; align-items: flex-end; min-height: 2.6em;

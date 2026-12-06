@@ -13,6 +13,8 @@ assets/app.js         # logic trang báo giá
 assets/admin.js       # logic trang quản trị
 assets/styles.css     # giao diện trang khách
 assets/admin.css      # giao diện trang quản trị
+apps-script/Code.gs   # (tuỳ chọn) API mã giới thiệu bằng Google Sheet
+HUONG-DAN-API.md      # hướng dẫn bật xác thực mã thật
 .nojekyll             # cần cho GitHub Pages
 ```
 
@@ -30,6 +32,28 @@ Mở `https://<user>.github.io/<repo>/admin.html`
 > ⚠️ Web tĩnh không có server, nên mật khẩu chỉ là **lớp chặn giao diện** (hash SHA-256 nằm trong
 > `prices.js`, ai rành code vẫn đọc được). Đừng dùng mật khẩu bạn dùng ở nơi khác. Cần bảo mật thật
 > thì phải có backend (Supabase/Firebase) kiểm tra quyền.
+
+## Mã giới thiệu & voucher
+
+Mô hình: **A giới thiệu B → B giảm ngay, A nhận voucher cho đơn sau.**
+
+- A chia sẻ link: `https://...github.io/hganh9128/?ref=HGANG-9128`
+- B mở link → mã tự điền → báo giá trừ % của B, kèm dòng "người giới thiệu bạn nhận voucher −10%".
+- B gửi báo giá (đã có mã) cho shop → shop thu tiền.
+- Shop tạo 1 mã loại `voucher` cho A trong tab **Giới thiệu** → gửi A qua Zalo.
+- A nhập mã đó ở đơn sau → được giảm.
+
+Cấu hình ở `referral` trong `prices.js` (hoặc tab **Giới thiệu** trong admin):
+
+| Trường | Ý nghĩa |
+|---|---|
+| `percent` | % giảm cho người **nhập** mã (B) |
+| `rewardPercent` | % voucher cho **chủ** mã (A) |
+| `codes[]` | danh sách mã: `code`, `type`, `owner`, `percent`, `reward`, `active`, `expires`, `maxUses` |
+| `endpoint` | URL Google Apps Script — để trống thì dùng `codes[]` |
+
+> Mã nằm trong `codes[]` thì ai xem source cũng thấy. Muốn xác thực thật, đếm lượt, đặt hạn dùng →
+> làm theo [`HUONG-DAN-API.md`](HUONG-DAN-API.md) (Google Sheet miễn phí, ~5 phút).
 
 ## Sửa tay (không dùng admin)
 
@@ -63,7 +87,8 @@ Chiết khấu cộng dồn nhưng chặn trần **30%**.
 
 ## Tính năng sẵn có
 
-- **Trang quản trị** có mật khẩu: sửa giá, thêm/xoá dịch vụ, sửa text/UI, xuất `prices.js`
+- **Mã giới thiệu / voucher** — khách nhập mã được giảm ngay, chủ mã nhận voucher đơn sau
+- **Trang quản trị** có mật khẩu: sửa giá, thêm/xoá dịch vụ, sửa text/UI, quản lý mã, xuất `prices.js`
 - **Gói nhanh**: chip "Gói tuần / Gói tháng / La Hoàn / Khám phá map…" chọn 1 phát ra báo giá
 - Tick dịch vụ + stepper số lượng, giá cập nhật realtime
 - Báo giá in được / lưu PDF (`window.print`)

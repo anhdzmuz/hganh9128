@@ -231,6 +231,26 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .btn.primary:hover { filter: brightness(1.06); }
 .btn.ghost { background: transparent; }
 
+/* ---------- Mã giới thiệu ---------- */
+.ref-block { margin-top: 22px; border-top: 1px dashed var(--line); padding-top: 16px; }
+.ref-block h3 { margin: 0 0 4px; font-size: 15px; }
+.ref-row { display: flex; gap: 8px; }
+.ref-row input { flex: 1; text-transform: uppercase; letter-spacing: .5px; }
+.ref-msg { margin-top: 8px; }
+.ref-ok {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: color-mix(in srgb, var(--teal) 12%, transparent); color: var(--teal);
+  border-radius: 9px; padding: 8px 11px; font-size: 12.5px;
+}
+.ref-ok b { color: var(--teal); letter-spacing: .4px; }
+.ref-ok button {
+  background: none; border: 0; color: var(--muted); cursor: pointer;
+  font-size: 12px; font-family: inherit; text-decoration: underline; padding: 0;
+}
+.ref-bad { color: var(--danger); font-size: 12.5px; }
+.ref-extra { margin-top: 6px; font-size: 11.5px; color: var(--gold); padding-left: 2px; }
+.ref-note { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
 /* ---------- Policy ---------- */
 .policy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
 .policy-grid .panel { box-shadow: none; }

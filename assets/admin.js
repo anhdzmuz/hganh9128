@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    Trang quản trị — sửa giá / dịch vụ / text.
    Lưu nháp trên máy (localStorage) → xuất assets/prices.js → commit.
    LƯU Ý: đây là web tĩnh, mật khẩu chỉ chặn người không rành kỹ thuật.
@@ -32,6 +32,8 @@ function normalize(c) {
   c.texts = Object.assign(clone(BASE.texts), c.texts || {});
   if (!Array.isArray(c.texts.stats)) c.texts.stats = clone(BASE.texts.stats);
   if (!Array.isArray(c.texts.policyCards)) c.texts.policyCards = clone(BASE.texts.policyCards);
+  c.referral = Object.assign(clone(BASE.referral), c.referral || {});
+  if (!Array.isArray(c.referral.codes)) c.referral.codes = clone(BASE.referral.codes);
   return c;
 }
 
@@ -163,7 +165,7 @@ function renderShop() {
     <div class="a-grid">
       <label class="fld-wrap"><span class="fld-lbl">Mật khẩu mới</span><input type="password" id="new-pass" /></label>
       <label class="fld-wrap"><span class="fld-lbl">Nhập lại</span><input type="password" id="new-pass2" /></label>
-      <label class="fld-wrap" style="display:flex;align-items:flex-end"><button class="btn primary" id="btn-change-pass" type="button">Đổi mật khẩu</button></label>
+      <label class="fld-wrap" style="display:flex;align-items:flex-start"><button class="btn primary" id="btn-change-pass" type="button">Đổi mật khẩu</button></label>
     </div>
     <p class="hintline" style="margin-top:10px">Mật khẩu lưu dưới dạng hash SHA-256. Nhớ xuất <code>prices.js</code> rồi commit, không thì lần sau mở lại sẽ về mật khẩu cũ.</p>
   </div>`;
@@ -177,7 +179,7 @@ function factorGroup(key, title, hasCount = false) {
     ${cfg[key]
       .map(
         (it, i) => `
-      <div class="a-grid" style="margin-bottom:10px;align-items:end">
+      <div class="a-grid" style="margin-bottom:10px">
         ${F('Nhãn', `${key}.${i}.label`)}
         ${F('Hệ số', `${key}.${i}.factor`, { type: 'number', step: 0.01 })}
         ${hasCount ? F('Số account', `${key}.${i}.count`, { type: 'number' }) : ''}
@@ -245,7 +247,7 @@ function renderDiscounts() {
       ${d[key]
         .map(
           (it, i) => `
-        <div class="a-grid" style="margin-bottom:10px;align-items:end">
+        <div class="a-grid" style="margin-bottom:10px">
           ${F(key === 'longTerm' ? 'Từ … ngày' : 'Từ … dịch vụ', `discounts.${key}.${i}.${key === 'longTerm' ? 'minDays' : 'minServices'}`, { type: 'number' })}
           ${F('% giảm', `discounts.${key}.${i}.percent`, { type: 'number' })}
           ${F('Nhãn hiện trên báo giá', `discounts.${key}.${i}.label`)}
@@ -276,7 +278,7 @@ function renderTexts() {
   const stats = t.stats
     .map(
       (s, i) => `
-    <div class="a-grid" style="margin-bottom:10px;align-items:end">
+    <div class="a-grid" style="margin-bottom:10px">
       ${F('Số liệu', `texts.stats.${i}.value`)}
       ${F('Mô tả', `texts.stats.${i}.label`)}
       <div class="row-actions" style="padding-bottom:4px">
@@ -393,6 +395,67 @@ function renderExport() {
   </div>`;
 }
 
+function renderReferral() {
+  const r = cfg.referral;
+  return `
+  <p class="hintline">Cả hai bên cùng có lợi: người được giới thiệu giảm ngay, người giới thiệu nhận voucher cho đơn sau.</p>
+  <div class="a-card">
+    <div class="a-card-head"><h3>Quy tắc chung</h3></div>
+    <div class="a-grid">
+      ${F('% giảm cho người được giới thiệu', 'referral.percent', { type: 'number' })}
+      ${F('% voucher cho người giới thiệu', 'referral.rewardPercent', { type: 'number' })}
+      ${F('Lời nhắn dưới ô nhập mã', 'referral.voucherNote')}
+      ${F('API Google Apps Script (để trống = dùng danh sách bên dưới)', 'referral.endpoint', { wide: true })}
+    </div>
+    <label class="toggle-row" style="margin-top:12px">
+      <input type="checkbox" data-path="referral.enabled" /> Bật ô nhập mã ngoài trang
+    </label>
+    <p class="hintline" style="margin-top:10px">Chưa có API thì mã nằm trong <code>prices.js</code> — ai xem source cũng đọc được, và không chặn được dùng lại. Có API (hướng dẫn trong <code>HUONG-DAN-API.md</code>) thì mã được xác thực thật, đếm được lượt.</p>
+  </div>
+
+  <div class="a-card">
+    <div class="a-card-head"><h3>Danh sách mã (${r.codes.length})</h3></div>
+    <p class="hintline">Mỗi khách quen 1 mã riêng. Mã ngẫu nhiên để khách không đoán được mã của nhau.</p>
+    ${r.codes
+      .map(
+        (c, i) => `
+      <div class="a-grid" style="margin-bottom:14px;border-bottom:1px dashed var(--line);padding-bottom:12px">
+        ${F('Mã', `referral.codes.${i}.code`)}
+        <label class="fld-wrap">
+          <span class="fld-lbl">Loại</span>
+          <select data-path="referral.codes.${i}.type">
+            <option value="referral">Mã giới thiệu</option>
+            <option value="voucher">Voucher</option>
+          </select>
+        </label>
+        ${F('Chủ mã (tên khách)', `referral.codes.${i}.owner`)}
+        ${F('% giảm cho người nhập', `referral.codes.${i}.percent`, { type: 'number' })}
+        ${F('% voucher cho chủ mã', `referral.codes.${i}.reward`, { type: 'number' })}
+        ${F('Hết hạn (YYYY-MM-DD)', `referral.codes.${i}.expires`)}
+        ${F('Giới hạn lượt (0 = không)', `referral.codes.${i}.maxUses`, { type: 'number' })}
+        <div class="row-actions" style="padding-bottom:4px">
+          <button class="icon-btn" data-gen="${i}" title="Tạo mã ngẫu nhiên">🎲</button>
+          <button class="icon-btn del" data-del="referral.codes.${i}" title="Xoá">🗑</button>
+        </div>
+      </div>`
+      )
+      .join('')}
+    <button class="add-row" data-add="referral.codes">+ Thêm mã</button>
+  </div>
+
+  <div class="a-card">
+    <div class="a-card-head"><h3>Quy trình phát voucher</h3></div>
+    <div class="note-box">
+      <ol>
+        <li>B mở link <code>?ref=MÃ-CỦA-A</code> → thấy giảm ${r.percent}% → gửi báo giá (có kèm mã) cho shop.</li>
+        <li>Shop thu tiền của B.</li>
+        <li>Shop tạo 1 mã loại <b>Voucher</b> cho A (bấm 🎲 để sinh mã), % = ${r.rewardPercent}, ghi chú tên A.</li>
+        <li>Gửi mã đó cho A qua Zalo. A nhập vào ô mã ở đơn sau → được giảm.</li>
+      </ol>
+    </div>
+  </div>`;
+}
+
 /* ---------- Render ---------- */
 const RENDERERS = {
   services: renderServices,
@@ -400,6 +463,7 @@ const RENDERERS = {
   factors: renderFactors,
   presets: renderPresets,
   discounts: renderDiscounts,
+  referral: renderReferral,
   texts: renderTexts,
   export: renderExport,
 };
@@ -458,6 +522,17 @@ const DEFAULTS = {
   'discounts.combo': () => ({ minServices: 2, percent: 5, label: 'Combo mới' }),
   'texts.stats': () => ({ value: '0', label: 'mô tả' }),
   'texts.policyCards': () => ({ title: 'Khối mới', items: ['Nội dung...'] }),
+  'referral.codes': () => ({
+    code: 'GT-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
+    type: 'referral',
+    owner: '',
+    percent: cfg.referral.percent,
+    reward: cfg.referral.rewardPercent,
+    active: true,
+    expires: '',
+    maxUses: 0,
+    note: '',
+  }),
 };
 
 const uid = (p) => `${p}_${Math.random().toString(36).slice(2, 8)}`;
@@ -517,7 +592,8 @@ function bindEvents() {
     const el = e.target;
     if (el.dataset.path) {
       let v;
-      if (el.type === 'number') v = el.value === '' ? 0 : Number(el.value);
+      if (el.type === 'checkbox') v = el.checked;
+      else if (el.type === 'number') v = el.value === '' ? 0 : Number(el.value);
       else v = el.value;
       setPath(el.dataset.path, v);
       // cập nhật tiêu đề card ngay khi đổi tên dịch vụ
@@ -557,6 +633,17 @@ function bindEvents() {
 
     const del = e.target.closest('[data-del]');
     if (del) return deleteItem(del.dataset.del);
+
+    const gen = e.target.closest('[data-gen]');
+    if (gen) {
+      const i = Number(gen.dataset.gen);
+      const c = cfg.referral.codes[i];
+      c.code = 'GT-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+      render();
+      markDirty();
+      toast('Đã tạo mã mới: ' + c.code);
+      return;
+    }
 
     const mv = e.target.closest('[data-move]');
     if (mv) {

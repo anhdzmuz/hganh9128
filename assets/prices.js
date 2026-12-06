@@ -108,8 +108,34 @@ window.SITE = {
     { label: 'Cày Battle Pass', qty: { bp: 20, daily: 7 } },
   ],
 
-  /* ---------- Chiết khấu ---------- */
-  discounts: {
+  /* ---------- Mã giới thiệu / voucher ----------
+     endpoint: dán URL Google Apps Script (kết thúc bằng /exec) để xác thực mã thật.
+               Để trống = dùng danh sách codes bên dưới (ai xem source cũng thấy).
+     codes: dùng khi chưa có endpoint, hoặc để làm mã dự phòng.
+  -------------------------------------------------- */
+  referral: {
+    enabled: true,
+    endpoint: '',
+    percent: 5,        // % giảm ngay cho NGƯỜI ĐƯỢC giới thiệu (B)
+    rewardPercent: 10, // % voucher tặng NGƯỜI GIỚI THIỆU (A), dùng cho đơn sau
+    voucherNote:
+      'Người giới thiệu bạn nhận voucher giảm 10% cho đơn kế tiếp sau khi đơn của bạn được thanh toán.',
+    codes: [
+      {
+        code: 'HGANG-9128',
+        type: 'referral',
+        owner: 'Anh Dzmuz',
+        percent: 5,        // để trống = dùng percent ở trên
+        reward: 10,        // để trống = dùng rewardPercent ở trên
+        active: true,
+        expires: '',
+        maxUses: 0,
+        note: 'Mã mẫu — sửa hoặc xoá trong /admin.html',
+      },
+    ],
+  },
+
+  /* ---------- Chiết khấu ---------- */  discounts: {
     longTerm: [
       { minDays: 30, percent: 12, label: 'Gói tháng (≥30 ngày)' },
       { minDays: 14, percent: 8, label: 'Gói 2 tuần (≥14 ngày)' },
@@ -147,6 +173,15 @@ window.SITE = {
     loyalDesc: 'Giảm thêm 5% cho khách đã dùng dịch vụ hoặc có người giới thiệu',
     quoteTitle: 'Báo giá của bạn',
     quoteNote: 'Giá đã gồm công cày, không gồm phí nạp hay mua nguyên thạch.',
+    refTitle: '3. Mã giới thiệu / voucher',
+    refPlaceholder: 'Nhập mã, ví dụ HGANG-9128',
+    refHint: 'Được bạn bè giới thiệu? Nhập mã để được giảm giá. Chưa có mã thì bỏ trống.',
+    refInvalid: 'Mã không hợp lệ, đã hết hạn hoặc đã dùng hết lượt.',
+    refApplied: 'Đã áp dụng mã',
+    refRemove: 'Bỏ mã',
+    voucherTitle: 'Tặng voucher cho người giới thiệu',
+    voucherText:
+      'Sau khi đơn của bạn được thanh toán, người giới thiệu bạn sẽ nhận voucher giảm giá cho đơn kế tiếp. Nhớ gửi kèm mã trong báo giá cho shop.',
     policyTitle: 'Quy trình & chính sách',
     policyNote: 'Biết trước để không phát sinh tranh chấp.',
     policyCards: [
