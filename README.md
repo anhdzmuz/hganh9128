@@ -1,20 +1,21 @@
 # Web báo giá cày thuê Genshin Impact
 
-Trang tĩnh: **bảng giá + máy tính báo giá tự động**. Không backend, không build, không tốn tiền host.
-Deploy bằng GitHub Pages từ chính repo này.
+Trang tĩnh: **bảng giá + máy tính báo giá + tạo đơn/mã đơn + lịch sử thuê**. Không build, không tốn tiền host.
+Deploy bằng GitHub Pages từ chính repo này. Backend đơn hàng (tuỳ chọn) dùng Google Apps Script + Sheet — miễn phí.
 
 ## Cấu trúc
 
 ```
 index.html            # trang báo giá cho khách
 admin.html            # 🔒 trang quản trị (có mật khẩu)
-assets/prices.js      # ⭐ TOÀN BỘ CẤU HÌNH: giá, dịch vụ, text, mật khẩu
+assets/prices.js      # ⭐ TOÀN BỘ CẤU HÌNH: giá, dịch vụ, text, mật khẩu, API
 assets/app.js         # logic trang báo giá
+assets/order.js       # tạo đơn, mã đơn, lịch sử thuê, mã giới thiệu tự sinh
 assets/admin.js       # logic trang quản trị
 assets/styles.css     # giao diện trang khách
 assets/admin.css      # giao diện trang quản trị
-apps-script/Code.gs   # (tuỳ chọn) API mã giới thiệu bằng Google Sheet
-HUONG-DAN-API.md      # hướng dẫn bật xác thực mã thật
+apps-script/Code.gs   # backend Google Sheet (đơn hàng + mã giới thiệu)
+HUONG-DAN-API.md      # hướng dẫn bật backend (5 phút, miễn phí)
 .nojekyll             # cần cho GitHub Pages
 ```
 
@@ -24,7 +25,7 @@ Mở `https://<user>.github.io/<repo>/admin.html`
 
 - Mật khẩu mặc định: **`caythue2026`** — đổi ngay ở tab **Thông tin shop**.
 - Sửa được: giá, **thêm/xoá/đổi thứ tự dịch vụ**, hệ số server/AR/tốc độ/số account,
-  gói nhanh, chiết khấu, và **toàn bộ text trên trang** (tiêu đề, mô tả, chính sách, cảnh báo, footer).
+  gói nhanh, chiết khấu, mã giới thiệu, **kết nối API đơn hàng**, và **toàn bộ text trên trang**.
 - Thay đổi lưu **nháp trong trình duyệt** (`localStorage`). Bật “Áp dụng bản nháp cho trang chính”
   để xem trước ngay trên máy mình.
 - Để mọi người thấy thay đổi: **Tải prices.js → ghi đè `assets/prices.js` trong repo → commit**.
@@ -39,9 +40,10 @@ Mô hình: **A giới thiệu B → B giảm ngay, A nhận voucher cho đơn sa
 
 - A chia sẻ link: `https://...github.io/hganh9128/?ref=HGANG-9128`
 - B mở link → mã tự điền → báo giá trừ % của B, kèm dòng "người giới thiệu bạn nhận voucher −10%".
-- B gửi báo giá (đã có mã) cho shop → shop thu tiền.
-- Shop tạo 1 mã loại `voucher` cho A trong tab **Giới thiệu** → gửi A qua Zalo.
-- A nhập mã đó ở đơn sau → được giảm.
+- B bấm **Tạo đơn & nhận mã đơn** → hệ thống sinh mã `GH-2607-8K3F` và **mã giới thiệu riêng**
+  `GT-XXXX` cho B, kèm link `?ref=GT-XXXX` để B chia sẻ tiếp.
+- Shop xác nhận đơn, thu tiền. Nếu tặng voucher cho A: tab **Giới thiệu** → 🎲 tạo mã loại
+  **Voucher** → gửi A qua Zalo.
 
 Cấu hình ở `referral` trong `prices.js` (hoặc tab **Giới thiệu** trong admin):
 
@@ -50,10 +52,34 @@ Cấu hình ở `referral` trong `prices.js` (hoặc tab **Giới thiệu** tron
 | `percent` | % giảm cho người **nhập** mã (B) |
 | `rewardPercent` | % voucher cho **chủ** mã (A) |
 | `codes[]` | danh sách mã: `code`, `type`, `owner`, `percent`, `reward`, `active`, `expires`, `maxUses` |
-| `endpoint` | URL Google Apps Script — để trống thì dùng `codes[]` |
 
 > Mã nằm trong `codes[]` thì ai xem source cũng thấy. Muốn xác thực thật, đếm lượt, đặt hạn dùng →
 > làm theo [`HUONG-DAN-API.md`](HUONG-DAN-API.md) (Google Sheet miễn phí, ~5 phút).
+
+## Đơn hàng & mã đơn
+
+Khách bấm **Tạo đơn & nhận mã đơn** trong hộp báo giá → nhập tên + SĐT → nhận:
+
+- **Mã đơn** `GH-YYMM-XXXX` (sinh ngẫu nhiên, kiểm tra trùng).
+- Nội dung xác nhận đã gồm mã đơn, dịch vụ, tổng tiền, đặt cọc, thông tin chuyển khoản →
+  bấm **Gửi Zalo / Gửi Discord** để copy + mở chat shop.
+- **Mã giới thiệu của bạn** + link chia sẻ.
+
+Mục **Tra cứu đơn** (`#don-hang`): nhập SĐT → xem lịch sử đơn, trạng thái do shop cập nhật
+(`new` / `confirmed` / `paid` / `done` / `cancelled`).
+
+Mặc định chạy **chế độ demo** (lưu trên trình duyệt khách). Bật lưu thật bằng Google Sheet:
+
+1. Làm theo [`HUONG-DAN-API.md`](HUONG-DAN-API.md) → lấy URL `/exec`.
+2. Admin → tab **Đơn hàng** → dán vào `api.endpoint` → tải `prices.js` → commit.
+3. (Tuỳ chọn) Dán webhook Discord vào `DISCORD_WEBHOOK` trong `Code.gs` để nhận thông báo đơn mới.
+
+| Cấu hình | Ý nghĩa |
+|---|---|
+| `api.endpoint` | URL Apps Script. Để trống = chế độ demo |
+| `order.enabled` | Cho phép khách tạo đơn trên web |
+| `order.prefix` | Tiền tố mã đơn (mặc định `GH`) |
+| `shop.bank` | Ngân hàng / số TK / chủ TK hiện trong nội dung xác nhận |
 
 ## Sửa tay (không dùng admin)
 
@@ -87,6 +113,9 @@ Chiết khấu cộng dồn nhưng chặn trần **30%**.
 
 ## Tính năng sẵn có
 
+- **Tạo đơn + mã đơn** `GH-YYMM-XXXX`, gửi xác nhận qua Zalo/Discord
+- **Lịch sử thuê** — khách tra cứu bằng SĐT, thấy trạng thái đơn
+- **Mã giới thiệu tự sinh** cho từng khách, kèm link `?ref=` chia sẻ tiếp
 - **Mã giới thiệu / voucher** — khách nhập mã được giảm ngay, chủ mã nhận voucher đơn sau
 - **Trang quản trị** có mật khẩu: sửa giá, thêm/xoá dịch vụ, sửa text/UI, quản lý mã, xuất `prices.js`
 - **Gói nhanh**: chip "Gói tuần / Gói tháng / La Hoàn / Khám phá map…" chọn 1 phát ra báo giá
@@ -119,7 +148,7 @@ Muốn dùng domain riêng: thêm file `CNAME` chứa `baogia.tenmien.com`, rồ
 
 ## Việc nên làm tiếp
 
-1. Thay `SHOP.hotline` / `zalo` / `discord` bằng thông tin thật (đang là placeholder).
+1. Thay `SHOP.hotline` / `zalo` / `discord` / `shop.bank` bằng thông tin thật (đang là placeholder).
 2. Kiểm tra lại giá theo mặt bằng thị trường — giá trong file chỉ là mẫu hợp lý.
 3. Thêm ảnh feedback khách (khu vực "đánh giá") nếu muốn tăng tỉ lệ chốt.
-4. Nếu cần lưu đơn tự động: thêm form gửi về Google Sheet / Discord webhook — vẫn không cần server.
+4. Bật backend Google Sheet theo `HUONG-DAN-API.md` để lưu đơn thật + thông báo Discord.

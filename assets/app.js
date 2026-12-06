@@ -30,6 +30,9 @@ const AR_TIERS = SITE.arTiers;
 const SPEEDS = SITE.speeds;
 const ACCOUNT_TIERS = SITE.accounts;
 const REF = SITE.referral || { enabled: false, codes: [], endpoint: '' };
+const API = SITE.api || {};
+// ưu tiên api.endpoint, sau đó referral.endpoint (cấu hình cũ)
+const API_ENDPOINT = String(API.endpoint || REF.endpoint || '').trim();
 
 /* ---------- Trạng thái ---------- */
 const state = {
@@ -75,6 +78,9 @@ function applyTexts() {
   txt('refTitle', t.refTitle);
   txt('refHint', t.refHint);
   txt('voucherText', t.voucherText);
+  txt('orderBtn', t.orderBtn);
+  txt('historyTitle', t.historyTitle);
+  txt('historyNote', t.historyNote);
   txt('quoteTitle', t.quoteTitle);
   txt('quoteNote', t.quoteNote);
   txt('policyTitle', t.policyTitle);
@@ -211,7 +217,8 @@ function buildPriceCards() {
 
 /* ---------- Mã giới thiệu / voucher ---------- */
 function findLocalCode(code) {
-  const c = (REF.codes || []).find((x) => String(x.code || '').trim().toUpperCase() === code);
+  const all = (REF.codes || []).concat(window.LOCAL_REF_CODES || []);
+  const c = all.find((x) => String(x.code || '').trim().toUpperCase() === code);
   if (!c) return null;
   if (c.active === false || String(c.active).toLowerCase() === 'false') return null;
   if (c.expires && new Date(c.expires) < new Date()) return null;
@@ -246,7 +253,7 @@ function checkRemote(code) {
     cleanup();
     setRefInfo(null, true);
   };
-  s.src = `${REF.endpoint}?action=check&code=${encodeURIComponent(code)}&callback=${cb}`;
+  s.src = `${API_ENDPOINT}?action=check&code=${encodeURIComponent(code)}&callback=${cb}`;
   document.head.appendChild(s);
   setTimeout(() => {
     if (done) return;
@@ -267,7 +274,7 @@ function applyRef(raw) {
 
   const local = findLocalCode(code);
   if (local) return setRefInfo(local, false);
-  if (REF.endpoint) return checkRemote(code);
+  if (API_ENDPOINT) return checkRemote(code);
   return setRefInfo(null, true);
 }
 
@@ -417,8 +424,10 @@ function update() {
     const input = $('input', row);
     if (document.activeElement !== input) input.value = state.qty[id];
   });
-  renderQuote(calculate());
+  const c = calculate();
+  renderQuote(c);
   saveUrl();
+  document.dispatchEvent(new CustomEvent('quote:update', { detail: c }));
 }
 
 /* ---------- Lưu / chia sẻ ---------- */

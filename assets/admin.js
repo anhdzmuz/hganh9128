@@ -22,6 +22,7 @@ let saveTimer = null;
 
 function normalize(c) {
   c.shop = c.shop || clone(BASE.shop);
+  c.shop.bank = Object.assign({ name: '', number: '', holder: '' }, c.shop.bank || {});
   ['servers', 'arTiers', 'speeds', 'accounts', 'services', 'presets'].forEach((k) => {
     if (!Array.isArray(c[k]) || (k !== 'presets' && !c[k].length)) c[k] = clone(BASE[k]);
   });
@@ -34,6 +35,12 @@ function normalize(c) {
   if (!Array.isArray(c.texts.policyCards)) c.texts.policyCards = clone(BASE.texts.policyCards);
   c.referral = Object.assign(clone(BASE.referral), c.referral || {});
   if (!Array.isArray(c.referral.codes)) c.referral.codes = clone(BASE.referral.codes);
+  c.api = Object.assign({ endpoint: '' }, clone(BASE.api || {}), c.api || {});
+  c.order = Object.assign(
+    { enabled: true, prefix: 'GH', autoRef: true, currency: '₫' },
+    clone(BASE.order || {}),
+    c.order || {}
+  );
   return c;
 }
 
@@ -157,6 +164,16 @@ function renderShop() {
       ${F('% đặt cọc', 'shop.depositPercent', { type: 'number' })}
       ${F('Số ngày hiệu lực báo giá', 'shop.quoteValidDays', { type: 'number' })}
       ${F('Phút công mỗi ngày (tính ETA)', 'shop.minutesPerDay', { type: 'number' })}
+    </div>
+  </div>
+
+  <div class="a-card">
+    <div class="a-card-head"><h3>Thông tin chuyển khoản</h3></div>
+    <p class="hintline">Hiện trong nội dung xác nhận đơn mà khách copy gửi shop. Để trống nếu không muốn hiện.</p>
+    <div class="a-grid">
+      ${F('Ngân hàng / ví', 'shop.bank.name')}
+      ${F('Số tài khoản', 'shop.bank.number')}
+      ${F('Chủ tài khoản', 'shop.bank.holder')}
     </div>
   </div>
 
@@ -361,6 +378,22 @@ function renderTexts() {
       ${TA('Cảnh báo — nội dung (cho phép HTML)', 'texts.warnText')}
       ${F('Footer — ghi chú', 'texts.footerNote')}
     </div>
+  </div>
+
+  <div class="a-card">
+    <div class="a-card-head"><h3>Đơn hàng &amp; tra cứu</h3></div>
+    <div class="a-grid">
+      ${F('Nút tạo đơn', 'texts.orderBtn')}
+      ${F('Tiêu đề hộp tạo đơn', 'texts.orderTitle')}
+      ${F('Ghi chú trong hộp tạo đơn', 'texts.orderHint')}
+      ${F('Thông báo khi tạo đơn xong', 'texts.orderSuccess')}
+      ${F('Ghi chú dưới mã đơn', 'texts.orderNote')}
+      ${F('Cảnh báo khi chưa nối API', 'texts.orderNoApi')}
+      ${F('Tiêu đề mã giới thiệu của khách', 'texts.refShareTitle')}
+      ${F('Mô tả mã giới thiệu của khách', 'texts.refShareNote')}
+      ${F('Tiêu đề mục tra cứu', 'texts.historyTitle')}
+      ${F('Ghi chú mục tra cứu', 'texts.historyNote')}
+    </div>
   </div>`;
 }
 
@@ -405,8 +438,8 @@ function renderReferral() {
       ${F('% giảm cho người được giới thiệu', 'referral.percent', { type: 'number' })}
       ${F('% voucher cho người giới thiệu', 'referral.rewardPercent', { type: 'number' })}
       ${F('Lời nhắn dưới ô nhập mã', 'referral.voucherNote')}
-      ${F('API Google Apps Script (để trống = dùng danh sách bên dưới)', 'referral.endpoint', { wide: true })}
     </div>
+    <p class="hintline" style="margin-top:10px">Ô <b>API endpoint</b> nằm ở tab <b>Đơn hàng</b> (dùng chung cho kiểm tra mã + tạo đơn + lịch sử).</p>
     <label class="toggle-row" style="margin-top:12px">
       <input type="checkbox" data-path="referral.enabled" /> Bật ô nhập mã ngoài trang
     </label>
@@ -447,12 +480,67 @@ function renderReferral() {
     <div class="a-card-head"><h3>Quy trình phát voucher</h3></div>
     <div class="note-box">
       <ol>
-        <li>B mở link <code>?ref=MÃ-CỦA-A</code> → thấy giảm ${r.percent}% → gửi báo giá (có kèm mã) cho shop.</li>
+        <li>B mở link <code>?ref=MÃ-CỦA-A</code> → thấy giảm ${r.percent}% → tạo đơn (có mã đơn) → gửi shop.</li>
         <li>Shop thu tiền của B.</li>
-        <li>Shop tạo 1 mã loại <b>Voucher</b> cho A (bấm 🎲 để sinh mã), % = ${r.rewardPercent}, ghi chú tên A.</li>
-        <li>Gửi mã đó cho A qua Zalo. A nhập vào ô mã ở đơn sau → được giảm.</li>
+        <li>Hệ thống tự sinh mã giới thiệu riêng cho B (dạng <code>GT-XXXX</code>) — B chia sẻ tiếp cho người khác.</li>
+        <li>Nếu muốn tặng voucher cho A: tab này → 🎲 tạo mã loại <b>Voucher</b>, % = ${r.rewardPercent}, ghi tên A → gửi A qua Zalo.</li>
       </ol>
     </div>
+  </div>`;
+}
+
+function renderOrders() {
+  const api = cfg.api || {};
+  const o = cfg.order || {};
+  const dl = api.endpoint ? 'Đã kết nối' : 'Chưa kết nối — đơn chỉ lưu trên máy khách';
+  return `
+  <p class="hintline">Tạo mã đơn, lưu lịch sử thuê, tự sinh mã giới thiệu. Dữ liệu nằm trên Google Sheet (miễn phí).</p>
+
+  <div class="a-card">
+    <div class="a-card-head"><h3>Kết nối Google Sheet</h3><span class="spacer"></span><span class="pill">${dl}</span></div>
+    <div class="a-grid">
+      ${F('API endpoint — URL Apps Script kết thúc bằng /exec', 'api.endpoint', { wide: true })}
+    </div>
+    <div class="note-box" style="margin-top:12px">
+      <b>Cách bật (5 phút):</b>
+      <ol>
+        <li>Tạo Google Sheet mới → <b>Extensions → Apps Script</b>.</li>
+        <li>Dán toàn bộ <code>apps-script/Code.gs</code> → Save → chạy hàm <code>setup()</code> một lần.</li>
+        <li><b>Deploy → New deployment → Web app</b> · Execute as <code>Me</code> · Access <code>Anyone</code>.</li>
+        <li>Copy URL <code>/exec</code> dán vào ô trên → tải <code>prices.js</code> → commit.</li>
+      </ol>
+      Chi tiết: <code>HUONG-DAN-API.md</code> trong repo. Mỗi lần sửa <code>Code.gs</code> phải deploy <b>New version</b>.
+    </div>
+  </div>
+
+  <div class="a-card">
+    <div class="a-card-head"><h3>Tuỳ chọn đơn hàng</h3></div>
+    <div class="a-grid">
+      ${F('Tiền tố mã đơn (ví dụ GH → GH-2607-8K3F)', 'order.prefix')}
+    </div>
+    <label class="toggle-row" style="margin-top:12px">
+      <input type="checkbox" data-path="order.enabled" /> Cho phép khách tạo đơn trên web
+    </label>
+    <label class="toggle-row" style="margin-top:8px">
+      <input type="checkbox" data-path="order.autoRef" /> Tự sinh mã giới thiệu cho khách ở đơn đầu
+    </label>
+  </div>
+
+  <div class="a-card">
+    <div class="a-card-head"><h3>Quản lý đơn</h3></div>
+    <div class="note-box">
+      <ol>
+        <li>Mở Google Sheet → tab <b>orders</b>: mỗi đơn 1 dòng, có mã đơn, tên, SĐT, tổng tiền, trạng thái.</li>
+        <li>Đổi cột <b>status</b>: <code>new</code> → <code>confirmed</code> → <code>paid</code> → <code>done</code> (hoặc <code>cancelled</code>).</li>
+        <li>Khách nhập SĐT ở mục <b>Tra cứu đơn</b> trên web sẽ thấy đúng trạng thái này.</li>
+        <li>Tab <b>codes</b> là danh sách mã giới thiệu/voucher — mã tự sinh nằm ở đây.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="a-card">
+    <div class="a-card-head"><h3>Thông báo Discord</h3></div>
+    <p class="hintline">Để nhận thông báo đơn mới: mở <code>apps-script/Code.gs</code>, dán webhook vào hằng số <code>DISCORD_WEBHOOK</code> rồi deploy new version. Webhook không lộ ra phía khách.</p>
   </div>`;
 }
 
@@ -464,6 +552,7 @@ const RENDERERS = {
   presets: renderPresets,
   discounts: renderDiscounts,
   referral: renderReferral,
+  orders: renderOrders,
   texts: renderTexts,
   export: renderExport,
 };

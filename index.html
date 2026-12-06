@@ -25,6 +25,7 @@
     <nav class="site-nav">
       <a href="#bang-gia">Bảng giá</a>
       <a href="#bao-gia">Tính báo giá</a>
+      <a href="#don-hang">Tra cứu đơn</a>
       <a href="#chinh-sach">Chính sách</a>
     </nav>
     <a class="btn-zalo" data-shop="zalo" href="#" target="_blank" rel="noopener">
@@ -148,7 +149,8 @@
         </div>
 
         <div class="q-actions">
-          <button class="btn primary" id="btn-copy" type="button">Sao chép báo giá</button>
+          <button class="btn primary" id="btn-order" type="button" data-txt="orderBtn">Tạo đơn &amp; nhận mã đơn</button>
+          <button class="btn" id="btn-copy" type="button">Sao chép báo giá</button>
           <button class="btn" id="btn-share" type="button">Chia sẻ link báo giá</button>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <button class="btn ghost" id="btn-print" type="button">In / Lưu PDF</button>
@@ -157,6 +159,24 @@
           <a class="btn" data-shop="zalo" href="#" target="_blank" rel="noopener">Chốt đơn qua Zalo</a>
         </div>
       </aside>
+    </div>
+  </section>
+
+  <!-- TRA CỨU ĐƠN -->
+  <section id="don-hang" class="wrap">
+    <div class="sec-head">
+      <h2 data-txt="historyTitle">Tra cứu đơn hàng</h2>
+      <span data-txt="historyNote">Nhập số điện thoại đã dùng khi tạo đơn để xem lịch sử đơn và mã giới thiệu của bạn.</span>
+    </div>
+
+    <div class="panel hist-panel">
+      <div class="hist-row">
+        <input type="tel" id="hist-phone" placeholder="Số điện thoại / Zalo" autocomplete="off" inputmode="tel" />
+        <button class="btn primary" id="hist-search" type="button">Tra cứu</button>
+      </div>
+      <div id="hist-msg" class="hist-msg"></div>
+      <div id="hist-ref" class="hist-ref" hidden></div>
+      <div id="hist-orders" class="hist-orders"></div>
     </div>
   </section>
 
@@ -186,8 +206,18 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<!-- MODAL TẠO ĐƠN -->
+<div class="modal" id="order-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="om-title">
+    <button class="modal-x" type="button" data-close aria-label="Đóng">×</button>
+    <div id="om-body"></div>
+  </div>
+</div>
+
 <script src="assets/prices.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/order.js"></script>
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
 </html>

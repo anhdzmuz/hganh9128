@@ -3,7 +3,23 @@
    Mẹo: mở /admin.html, đăng nhập, sửa bằng giao diện rồi tải file này về.
    ========================================================= */
 window.SITE = {
-  version: 1,
+  version: 2,
+
+  /* ---------- Kết nối API ----------
+     URL Google Apps Script (kết thúc bằng /exec). Để trống = chỉ chạy chế độ demo:
+     không tạo được đơn, không lưu lịch sử. Xem HUONG-DAN-API.md
+  ----------------------------------- */
+  api: {
+    endpoint: '',
+  },
+
+  /* ---------- Tạo đơn ---------- */
+  order: {
+    enabled: true,
+    prefix: 'GH',
+    autoRef: true,     // tự sinh mã giới thiệu cho khách ở đơn đầu tiên
+    currency: '₫',
+  },
 
   /* ---------- Thông tin shop ---------- */
   shop: {
@@ -15,6 +31,12 @@ window.SITE = {
     minutesPerDay: 240,      // giờ công mỗi ngày để tính ETA
     depositPercent: 50,      // % đặt cọc
     quoteValidDays: 7,       // số ngày hiệu lực báo giá
+    // Thông tin chuyển khoản — hiện trong nội dung xác nhận đơn
+    bank: {
+      name: '',
+      number: '',
+      holder: '',
+    },
     // SHA-256 của mật khẩu admin. Mặc định: caythue2026 (đổi trong /admin.html)
     adminPassHash: '727661ac00f498014a9a0dc7cfadc30d329490fb567d612f56e3181da6bef71b',
   },
@@ -135,7 +157,8 @@ window.SITE = {
     ],
   },
 
-  /* ---------- Chiết khấu ---------- */  discounts: {
+  /* ---------- Chiết khấu ---------- */
+  discounts: {
     longTerm: [
       { minDays: 30, percent: 12, label: 'Gói tháng (≥30 ngày)' },
       { minDays: 14, percent: 8, label: 'Gói 2 tuần (≥14 ngày)' },
@@ -182,6 +205,21 @@ window.SITE = {
     voucherTitle: 'Tặng voucher cho người giới thiệu',
     voucherText:
       'Sau khi đơn của bạn được thanh toán, người giới thiệu bạn sẽ nhận voucher giảm giá cho đơn kế tiếp. Nhớ gửi kèm mã trong báo giá cho shop.',
+    orderBtn: 'Tạo đơn & nhận mã đơn',
+    orderTitle: 'Tạo đơn — nhận mã đơn',
+    orderHint:
+      'Điền tên và số điện thoại (Zalo). Shop sẽ xác nhận kèm mã đơn trước khi bạn thanh toán.',
+    orderSuccess: 'Đã tạo đơn. Gửi mã đơn cho shop qua Zalo/Discord để xác nhận và thanh toán.',
+    orderNote:
+      'Mã đơn dùng để tra cứu và đối chiếu khi thanh toán. Giữ mã, không chia sẻ công khai.',
+    orderNoApi:
+      'Chưa nối Google Sheet nên đơn chỉ lưu trên trình duyệt này. Xem HUONG-DAN-API.md để lưu đơn thật.',
+    refShareTitle: 'Mã giới thiệu của bạn',
+    refShareNote:
+      'Gửi link này cho bạn bè — họ được giảm ngay, bạn nhận voucher cho đơn sau.',
+    historyTitle: 'Tra cứu đơn hàng',
+    historyNote:
+      'Nhập số điện thoại đã dùng khi tạo đơn để xem lịch sử đơn và mã giới thiệu của bạn.',
     policyTitle: 'Quy trình & chính sách',
     policyNote: 'Biết trước để không phát sinh tranh chấp.',
     policyCards: [
