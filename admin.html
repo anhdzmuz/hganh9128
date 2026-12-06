@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Quản trị bảng giá</title>
+<link rel="stylesheet" href="assets/styles.css" />
+<link rel="stylesheet" href="assets/admin.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔒</text></svg>" />
+</head>
+<body class="admin">
+
+<!-- ============ ĐĂNG NHẬP ============ -->
+<div class="login-screen" id="login">
+  <form class="login-card" id="login-form" autocomplete="on">
+    <div class="mark">G</div>
+    <h1>Quản trị bảng giá</h1>
+    <p>Sửa giá, thêm/xoá dịch vụ và nội dung trang. Dữ liệu lưu nháp trên máy này.</p>
+    <input type="password" id="pass" placeholder="Mật khẩu quản trị" autocomplete="current-password" required />
+    <button class="btn primary" type="submit">Đăng nhập</button>
+    <div class="login-msg" id="login-msg"></div>
+    <p class="login-hint">Mật khẩu mặc định: <code>caythue2026</code> — đổi ngay trong tab “Thông tin shop”.</p>
+  </form>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+  <header class="admin-bar">
+    <div class="brand">
+      <div class="mark">G</div>
+      <div>
+        <span>Quản trị</span>
+        <small>Bảng giá &amp; nội dung</small>
+      </div>
+    </div>
+    <div class="bar-actions">
+      <span class="pill" id="save-state">Đã lưu nháp</span>
+      <a class="btn ghost sm" href="index.html" target="_blank" rel="noopener">Xem trang ↗</a>
+      <button class="btn ghost sm" id="btn-logout" type="button">Đăng xuất</button>
+    </div>
+  </header>
+
+  <div class="admin-wrap">
+    <nav class="tabs" id="tabs">
+      <button data-tab="services" class="on">Dịch vụ</button>
+      <button data-tab="shop">Thông tin shop</button>
+      <button data-tab="factors">Hệ số</button>
+      <button data-tab="presets">Gói nhanh</button>
+      <button data-tab="discounts">Chiết khấu</button>
+      <button data-tab="texts">Nội dung</button>
+      <button data-tab="export">Xuất / Nhập</button>
+    </nav>
+
+    <div class="tab-panels" id="panels">
+      <section class="tab-panel on" data-panel="services"></section>
+      <section class="tab-panel" data-panel="shop"></section>
+      <section class="tab-panel" data-panel="factors"></section>
+      <section class="tab-panel" data-panel="presets"></section>
+      <section class="tab-panel" data-panel="discounts"></section>
+      <section class="tab-panel" data-panel="texts"></section>
+      <section class="tab-panel" data-panel="export"></section>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/prices.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

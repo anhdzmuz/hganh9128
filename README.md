@@ -6,25 +6,45 @@ Deploy bằng GitHub Pages từ chính repo này.
 ## Cấu trúc
 
 ```
-index.html            # giao diện
-assets/prices.js      # ⭐ BẢNG GIÁ — sửa mọi con số ở đây
-assets/app.js         # logic tính tiền (không cần sửa)
-assets/styles.css     # giao diện
+index.html            # trang báo giá cho khách
+admin.html            # 🔒 trang quản trị (có mật khẩu)
+assets/prices.js      # ⭐ TOÀN BỘ CẤU HÌNH: giá, dịch vụ, text, mật khẩu
+assets/app.js         # logic trang báo giá
+assets/admin.js       # logic trang quản trị
+assets/styles.css     # giao diện trang khách
+assets/admin.css      # giao diện trang quản trị
 .nojekyll             # cần cho GitHub Pages
 ```
 
-## Sửa giá / thông tin shop
+## Trang quản trị `/admin.html`
+
+Mở `https://<user>.github.io/<repo>/admin.html`
+
+- Mật khẩu mặc định: **`caythue2026`** — đổi ngay ở tab **Thông tin shop**.
+- Sửa được: giá, **thêm/xoá/đổi thứ tự dịch vụ**, hệ số server/AR/tốc độ/số account,
+  gói nhanh, chiết khấu, và **toàn bộ text trên trang** (tiêu đề, mô tả, chính sách, cảnh báo, footer).
+- Thay đổi lưu **nháp trong trình duyệt** (`localStorage`). Bật “Áp dụng bản nháp cho trang chính”
+  để xem trước ngay trên máy mình.
+- Để mọi người thấy thay đổi: **Tải prices.js → ghi đè `assets/prices.js` trong repo → commit**.
+
+> ⚠️ Web tĩnh không có server, nên mật khẩu chỉ là **lớp chặn giao diện** (hash SHA-256 nằm trong
+> `prices.js`, ai rành code vẫn đọc được). Đừng dùng mật khẩu bạn dùng ở nơi khác. Cần bảo mật thật
+> thì phải có backend (Supabase/Firebase) kiểm tra quyền.
+
+## Sửa tay (không dùng admin)
 
 Mở `assets/prices.js`:
 
 | Muốn đổi | Sửa ở |
 |---|---|
-| Tên shop, hotline, link Zalo/Discord | `SHOP` |
-| Giá từng dịch vụ | `price` trong `SERVICES` |
-| Thêm dịch vụ mới | thêm 1 object vào `SERVICES` (tự hiện ở cả bảng giá và máy tính) |
-| Hệ số server / AR / tốc độ / số acc | `SERVERS`, `AR_TIERS`, `SPEEDS`, `ACCOUNT_TIERS` |
-| Chiết khấu gói dài / combo / khách quen | `DISCOUNTS` |
-| % đặt cọc, số ngày hiệu lực | `depositPercent`, `quoteValidDays` |
+| Tên shop, hotline, link Zalo/Discord | `shop` |
+| Giá / mô tả từng dịch vụ | `services[]` |
+| Thêm–bớt dịch vụ | thêm/xoá object trong `services[]` (tự hiện ở bảng giá + máy tính) |
+| Hệ số server / AR / tốc độ / số acc | `servers`, `arTiers`, `speeds`, `accounts` |
+| Chiết khấu | `discounts` |
+| Gói nhanh | `presets` |
+| Text / tiêu đề / chính sách | `texts` |
+| % đặt cọc, số ngày hiệu lực | `shop.depositPercent`, `shop.quoteValidDays` |
 
 Không cần sửa `index.html` khi thêm dịch vụ — mọi thứ render từ config.
 
@@ -43,6 +63,7 @@ Chiết khấu cộng dồn nhưng chặn trần **30%**.
 
 ## Tính năng sẵn có
 
+- **Trang quản trị** có mật khẩu: sửa giá, thêm/xoá dịch vụ, sửa text/UI, xuất `prices.js`
 - **Gói nhanh**: chip "Gói tuần / Gói tháng / La Hoàn / Khám phá map…" chọn 1 phát ra báo giá
 - Tick dịch vụ + stepper số lượng, giá cập nhật realtime
 - Báo giá in được / lưu PDF (`window.print`)
