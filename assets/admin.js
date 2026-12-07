@@ -161,7 +161,6 @@ function renderShop() {
       ${F('Hotline / Zalo hiển thị', 'shop.hotline')}
       ${F('Link Zalo', 'shop.zalo')}
       ${F('Link Discord', 'shop.discord')}
-      ${F('% đặt cọc', 'shop.depositPercent', { type: 'number' })}
       ${F('Số ngày hiệu lực báo giá', 'shop.quoteValidDays', { type: 'number' })}
       ${F('Phút công mỗi ngày (tính ETA)', 'shop.minutesPerDay', { type: 'number' })}
     </div>
@@ -623,7 +622,7 @@ function orderCardHtml(o) {
     </div>
     <div class="adm-order-meta">${shortDate(o.time)} · ${esc(o.name)} · ${esc(o.phone)}</div>
     <div class="adm-order-items">${esc(o.items)}</div>
-    <div class="adm-order-meta">Tổng <b>${money(o.total)}</b> · Cọc ${money(o.deposit)}${
+    <div class="adm-order-meta">Tổng <b>${money(o.total)}</b>${
       o.ref ? ` · Mã GT: <b>${esc(o.ref)}</b>` : ''
     }</div>
     ${voucher}

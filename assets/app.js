@@ -344,7 +344,6 @@ function calculate() {
 
   return {
     items, subtotal, factor, afterFactors, discounts, pct, discountAmount, total, days,
-    deposit: Math.round((total * SHOP.depositPercent) / 100 / 500) * 500,
     selServer, selAr, selSpeed, selAcc,
   };
 }
@@ -391,7 +390,6 @@ function renderQuote(c) {
     : `<div class="row"><span>Chiết khấu</span><b>—</b></div>`;
 
   $('#q-total').textContent = c.items.length ? vnd(c.total) : '0₫';
-  $('#q-deposit').textContent = c.items.length ? vnd(c.deposit) : '0₫';
   $('#q-eta').textContent = c.items.length ? `~${c.days} ngày` : '—';
   $('#q-context').textContent = `${c.selServer.label} · ${c.selAr.label} · ${c.selAcc.label}`;
   $('#q-valid').textContent = `Hiệu lực ${SHOP.quoteValidDays} ngày`;
@@ -500,7 +498,6 @@ function quoteText() {
     L.push(`Chiết khấu ${d.label} (−${d.percent}%): −${vnd((c.afterFactors * d.percent) / 100)}`)
   );
   L.push(`TỔNG: ${vnd(c.total)}`);
-  L.push(`Đặt cọc ${SHOP.depositPercent}%: ${vnd(c.deposit)}`);
   L.push(`Thời gian dự kiến: ~${c.days} ngày`);
   L.push('');
   L.push(`Báo giá có hiệu lực ${SHOP.quoteValidDays} ngày. Hotline: ${SHOP.hotline}`);

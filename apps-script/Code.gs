@@ -420,7 +420,7 @@ function notifyDiscord_(order, own) {
       '**ĐƠN MỚI ' + order.code + '**\n' +
       'Khách: ' + order.name + ' · ' + order.phone + '\n' +
       order.items + '\n' +
-      'Tổng: ' + formatVnd_(order.total) + ' · Cọc: ' + formatVnd_(order.deposit) +
+      'Tổng: ' + formatVnd_(order.total) +
       (order.ref ? '\nMã giới thiệu: ' + order.ref : '') +
       (own ? '\nMã của khách: ' + own.code : '');
 

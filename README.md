@@ -62,7 +62,7 @@ Cấu hình ở `referral` trong `prices.js` (hoặc tab **Giới thiệu** tron
 Khách bấm **Tạo đơn & nhận mã đơn** trong hộp báo giá → nhập tên + SĐT → nhận:
 
 - **Mã đơn** `GH-YYMM-XXXX` (sinh ngẫu nhiên, kiểm tra trùng).
-- Nội dung xác nhận đã gồm mã đơn, dịch vụ, tổng tiền, đặt cọc, thông tin chuyển khoản →
+- Nội dung xác nhận đã gồm mã đơn, dịch vụ, tổng tiền, thông tin chuyển khoản →
   bấm **Gửi Zalo / Gửi Discord** để copy + mở chat shop.
 - **Mã giới thiệu của bạn** + link chia sẻ.
 
@@ -104,7 +104,7 @@ Mở `assets/prices.js`:
 | Chiết khấu | `discounts` |
 | Gói nhanh | `presets` |
 | Text / tiêu đề / chính sách | `texts` |
-| % đặt cọc, số ngày hiệu lực | `shop.depositPercent`, `shop.quoteValidDays` |
+| Số ngày hiệu lực | `shop.quoteValidDays` |
 
 Không cần sửa `index.html` khi thêm dịch vụ — mọi thứ render từ config.
 
@@ -115,7 +115,6 @@ tạm tính      = Σ (số lượng × đơn giá)
 sau hệ số     = tạm tính × server × AR × tốc độ × số acc
 chiết khấu    = gói dài (theo số ngày ủy thác) + combo (số dịch vụ) + khách quen
 tổng          = sau hệ số − chiết khấu      (làm tròn 1.000đ)
-cọc           = tổng × 50%
 ETA           = Σ(số lượng × phút/đơn vị) ÷ (240 phút/ngày × số acc)
 ```
 

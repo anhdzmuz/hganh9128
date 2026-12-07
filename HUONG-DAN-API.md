@@ -72,7 +72,7 @@ Kết quả đúng:
 Thử tạo đơn (dán thẳng lên thanh địa chỉ):
 
 ```
-<URL>?action=order&name=Test&phone=0912345678&items=Uy%20thac%20x7&total=55000&deposit=27500
+<URL>?action=order&name=Test&phone=0912345678&items=Uy%20thac%20x7&total=55000
 ```
 
 Thử lệnh quản trị (thay `KEY` bằng `ADMIN_KEY` của bạn):
@@ -91,8 +91,9 @@ Sai/thiếu khoá sẽ trả `{"ok":false,"error":"unauthorized"}`.
 
 | time | code | customer | phone | items | subtotal | total | deposit | status | ref | ownCode | server | ar | speed | accounts | note | updated | voucher |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 07/12/2026 | GH-2612-Y9DA | Nguyễn An | 0912345678 | Ủy thác ×7 ngày; Đốt nhựa ×120 | 55000 | 53000 | 26500 | new | HGANG-9128 | GT-HP58 | Asia | AR 56–60 | Thường | 1 account | chạy tối | … | |
+| 07/12/2026 | GH-2612-Y9DA | Nguyễn An | 0912345678 | Ủy thác ×7 ngày; Đốt nhựa ×120 | 55000 | 53000 | 0 | new | HGANG-9128 | GT-HP58 | Asia | AR 56–60 | Thường | 1 account | chạy tối | … | |
 
+- `deposit`: cột cũ, đã bỏ tính năng đặt cọc nên luôn ghi `0` (giữ cột để không lệch dữ liệu cũ).
 - `status`: `new` → `confirmed` → `paid` → `done` (hoặc `cancelled`). Đổi **trong admin → tab Đơn hàng**
   (chọn trạng thái → **Lưu trạng thái**) hoặc sửa tay trên Sheet. Khách tra cứu sẽ thấy đúng trạng thái này.
 - `ref`: mã giới thiệu khách đã nhập (rỗng nếu không).

@@ -130,7 +130,6 @@ function localCreateOrder(p) {
     phone: p.phone,
     phoneKey: p.phoneKey,
     total: p.total,
-    deposit: p.deposit,
     items: p.items,
     ref: p.ref || '',
     status: 'demo',
@@ -201,7 +200,6 @@ function orderPayload(c, info) {
     items: c.items.map((it) => `${it.svc.name} ×${it.qty} ${it.svc.unit}`).join('; '),
     subtotal: Math.round(c.subtotal),
     total: Math.round(c.total),
-    deposit: Math.round(c.deposit),
     server: c.selServer.label,
     ar: c.selAr.label,
     speed: c.selSpeed.label,
@@ -217,7 +215,6 @@ function formHtml(c) {
     <p class="hint">${esc(OT.orderHint || '')}</p>
     <div class="om-summary">
       <div><span>Tổng cộng</span><b>${vnd(c.total)}</b></div>
-      <div><span>Đặt cọc ${Number(SHOP.depositPercent) || 50}%</span><b>${vnd(c.deposit)}</b></div>
     </div>
     <label class="om-field">
       <span>Tên / tên nhân vật</span>
@@ -294,7 +291,6 @@ function confirmText(o, res) {
   L.push(o.items || '');
   L.push('--------------------------------');
   L.push(`Tổng: ${vnd(Number(o.total) || 0)}`);
-  L.push(`Đặt cọc ${Number(SHOP.depositPercent) || 50}%: ${vnd(Number(o.deposit) || 0)}`);
   if (o.ref) L.push(`Mã giới thiệu đã dùng: ${o.ref}`);
   if (bank.number) {
     L.push('');
@@ -303,7 +299,7 @@ function confirmText(o, res) {
     L.push(`Nội dung CK: ${o.code} ${o.phone || ''}`.trim());
   }
   L.push('');
-  L.push('Shop xác nhận mã đơn rồi mình chuyển cọc nhé.');
+  L.push('Shop xác nhận mã đơn rồi mình thanh toán nhé.');
   return L.join('\n');
 }
 
@@ -321,7 +317,6 @@ function renderSuccess(res, payload) {
     <div class="om-code"><span>Mã đơn</span><strong id="om-code">${esc(o.code || '')}</strong></div>
     <div class="om-summary">
       <div><span>Tổng cộng</span><b>${vnd(Number(o.total) || 0)}</b></div>
-      <div><span>Đặt cọc</span><b>${vnd(Number(o.deposit) || 0)}</b></div>
     </div>
     <div class="om-actions">
       <button class="btn primary" type="button" data-act="copy-confirm" data-text="${esc(text)}">Sao chép nội dung xác nhận</button>
@@ -412,9 +407,7 @@ function lookup(phone) {
               <span class="hist-order-code">${esc(o.code)}</span>
               ${statusBadge(o.status)}
             </div>
-            <div class="hist-order-meta">${fmtDate(o.time)} · Tổng ${vnd(Number(o.total) || 0)} · Cọc ${vnd(
-              Number(o.deposit) || 0
-            )}</div>
+            <div class="hist-order-meta">${fmtDate(o.time)} · Tổng ${vnd(Number(o.total) || 0)}</div>
             <div class="hist-order-items">${esc(o.items || '')}</div>
             <div class="hist-order-actions">
               <button class="btn sm" type="button" data-copy-confirm="${esc(t)}">Copy xác nhận</button>

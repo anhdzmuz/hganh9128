@@ -7,7 +7,6 @@ window.SITE = {
     "zalo": "https://zalo.me/09xxxxxxxx",
     "discord": "https://discord.gg/xxxxxxx",
     "minutesPerDay": 240,
-    "depositPercent": 50,
     "quoteValidDays": 7,
     "adminPassHash": "c8bf24ba4e30e9cc53060309f94a469682a8266f1f2f32936434f8b25486a486",
     "bank": {
@@ -297,8 +296,8 @@ window.SITE = {
         "label": "phí ẩn / phí phát sinh"
       },
       {
-        "value": "50%",
-        "label": "đặt cọc, hoàn nếu không đúng cam kết"
+        "value": "100%",
+        "label": "hoàn nếu lỗi từ shop"
       },
       {
         "value": "24/7",
@@ -342,9 +341,9 @@ window.SITE = {
         "title": "Quy trình 4 bước",
         "items": [
           "<b>1.</b> Chọn dịch vụ, gửi link báo giá qua Zalo.",
-          "<b>2.</b> Đặt cọc 50%, xác nhận khung giờ chạy.",
+          "<b>2.</b> Xác nhận khung giờ chạy.",
           "<b>3.</b> Nhận ảnh/video cập nhật mỗi ngày trong group riêng.",
-          "<b>4.</b> Nghiệm thu, thanh toán phần còn lại."
+          "<b>4.</b> Nghiệm thu và thanh toán."
         ]
       },
       {
@@ -359,7 +358,7 @@ window.SITE = {
       {
         "title": "Hoàn tiền",
         "items": [
-          "Huỷ trước khi bắt đầu: hoàn 100% tiền cọc.",
+          "Huỷ trước khi bắt đầu: hoàn 100% phí đã thanh toán.",
           "Huỷ giữa chừng: hoàn theo phần trăm công chưa làm.",
           "Bảo trì server / mất mạng: dời lịch, không tính phí."
         ]
