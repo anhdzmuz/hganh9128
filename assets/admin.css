@@ -69,7 +69,8 @@ body.admin { min-height: 100vh; }
 .a-card-head .spacer { flex: 1; }
 .a-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: start; }
 .a-grid .wide { grid-column: 1 / -1; }
-.a-grid .row-actions { align-self: end; padding-bottom: 4px; }.fld-wrap { display: block; min-width: 0; }
+.a-grid .row-actions { align-self: end; padding-bottom: 4px; }
+.fld-wrap { display: block; min-width: 0; }
 .fld-lbl {
   display: flex; align-items: flex-end; min-height: 2.6em;
   font-size: 11.5px; color: var(--muted); margin-bottom: 4px; line-height: 1.3;

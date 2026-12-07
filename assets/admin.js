@@ -537,11 +537,11 @@ function renderOrders() {
     <div class="a-card-head"><h3>3. Tạo voucher</h3></div>
     <p class="hintline">Voucher dùng 1 lần, gửi cho khách quen / người giới thiệu. Khi đơn có mã giới thiệu chuyển sang <b>Đã thanh toán</b>, hệ thống tự phát voucher cho chủ mã.</p>
     <div class="a-grid">
-      <label class="fld-wrap"><span class="fld-lbl">Tên khách nhận</span><input id="vc-owner" maxlength="60" /></label>
+      <label class="fld-wrap"><span class="fld-lbl">Tên khách nhận</span><input id="vc-owner" type="text" maxlength="60" /></label>
       <label class="fld-wrap"><span class="fld-lbl">SĐT (không bắt buộc)</span><input id="vc-phone" type="tel" maxlength="15" /></label>
       <label class="fld-wrap"><span class="fld-lbl">% giảm</span><input id="vc-percent" type="number" min="1" max="100" value="${Number(cfg.referral.rewardPercent) || 5}" /></label>
       <label class="fld-wrap"><span class="fld-lbl">Số lần dùng</span><input id="vc-max" type="number" min="1" value="1" /></label>
-      <label class="fld-wrap"><span class="fld-lbl">Hết hạn (YYYY-MM-DD, trống = không)</span><input id="vc-expires" placeholder="2026-12-31" /></label>
+      <label class="fld-wrap"><span class="fld-lbl">Hết hạn (YYYY-MM-DD, trống = không)</span><input id="vc-expires" type="text" placeholder="2026-12-31" /></label>
     </div>
     <div class="row-actions" style="margin-top:10px">
       <button class="btn primary" id="vc-create" type="button">Tạo voucher</button>
