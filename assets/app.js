@@ -321,8 +321,6 @@ function calculate() {
   const combo = (DISCOUNTS.combo || []).find((d) => items.length >= d.minServices);
   if (combo) discounts.push({ ...combo, kind: 'combo' });
 
-  if (state.loyal && DISCOUNTS.loyal) discounts.push({ ...DISCOUNTS.loyal, kind: 'loyal' });
-
   if (refInfo && refInfo.percent > 0) {
     discounts.push({
       label: `${refInfo.type === 'voucher' ? 'Voucher' : 'Mã giới thiệu'} ${refInfo.code}`,
@@ -390,7 +388,6 @@ function renderQuote(c) {
     : `<div class="row"><span>Chiết khấu</span><b>—</b></div>`;
 
   $('#q-total').textContent = c.items.length ? vnd(c.total) : '0₫';
-  $('#q-eta').textContent = c.items.length ? `~${c.days} ngày` : '—';
   $('#q-context').textContent = `${c.selServer.label} · ${c.selAr.label} · ${c.selAcc.label}`;
   $('#q-valid').textContent = `Hiệu lực ${SHOP.quoteValidDays} ngày`;
 
@@ -460,7 +457,6 @@ function loadState() {
   state.ar = pick(AR_TIERS, raw.ar);
   state.speed = pick(SPEEDS, raw.speed);
   state.accounts = pick(ACCOUNT_TIERS, raw.accounts);
-  state.loyal = !!raw.loyal;
   state.ref = String(raw.ref || '').toUpperCase();
   if (raw.qty) {
     Object.keys(state.qty).forEach((id) => {
@@ -564,28 +560,14 @@ function init() {
     }
   });
 
-  $('#loyal').addEventListener('change', (e) => {
+  $('#loyal')?.addEventListener('change', (e) => {
     state.loyal = e.target.checked;
     update();
     save();
   });
 
-  $('#btn-copy').addEventListener('click', () => {
-    if (!calculate().items.length) return toast('Chọn dịch vụ trước đã nhé');
-    copyText(quoteText(), 'Đã sao chép báo giá — dán vào Zalo/Discord');
-  });
-
-  $('#btn-share').addEventListener('click', () => {
-    saveUrl();
-    copyText(location.href, 'Đã sao chép link báo giá');
-  });
-
-  $('#btn-print').addEventListener('click', () => window.print());
-
   $('#btn-reset').addEventListener('click', () => {
     state.qty = Object.fromEntries(SERVICES.map((s) => [s.id, 0]));
-    state.loyal = false;
-    $('#loyal').checked = false;
     update();
     save();
     toast('Đã xoá lựa chọn');

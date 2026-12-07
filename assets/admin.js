@@ -279,14 +279,7 @@ function renderDiscounts() {
   return `
   <p class="hintline">Chiết khấu cộng dồn nhưng chặn trần 30%.</p>
   ${block('longTerm', 'Chiết khấu gói dài', 'Tính theo số ngày của dịch vụ “Ủy thác hàng ngày”.')}
-  ${block('combo', 'Chiết khấu combo', 'Tính theo số dịch vụ khác nhau khách chọn.')}
-  <div class="a-card">
-    <div class="a-card-head"><h3>Khách quen</h3></div>
-    <div class="a-grid">
-      ${F('% giảm', 'discounts.loyal.percent', { type: 'number' })}
-      ${F('Nhãn', 'discounts.loyal.label')}
-    </div>
-  </div>`;
+  ${block('combo', 'Chiết khấu combo', 'Tính theo số dịch vụ khác nhau khách chọn.')}`;
 }
 
 function renderTexts() {
@@ -332,8 +325,6 @@ function renderTexts() {
       ${F('Khối 1 — ghi chú', 'texts.formHint')}
       ${F('Khối 2 — tiêu đề', 'texts.servicesTitle')}
       ${F('Khối 2 — ghi chú', 'texts.servicesHint')}
-      ${F('Ô khách quen — tiêu đề', 'texts.loyalLabel')}
-      ${F('Ô khách quen — mô tả', 'texts.loyalDesc')}
       ${F('Hộp báo giá — tiêu đề', 'texts.quoteTitle')}
       ${F('Hộp báo giá — ghi chú', 'texts.quoteNote')}
     </div>

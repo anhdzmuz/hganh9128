@@ -113,7 +113,7 @@ Không cần sửa `index.html` khi thêm dịch vụ — mọi thứ render t�
 ```
 tạm tính      = Σ (số lượng × đơn giá)
 sau hệ số     = tạm tính × server × AR × tốc độ × số acc
-chiết khấu    = gói dài (theo số ngày ủy thác) + combo (số dịch vụ) + khách quen
+chiết khấu    = gói dài (theo số ngày ủy thác) + combo (số dịch vụ)
 tổng          = sau hệ số − chiết khấu      (làm tròn 1.000đ)
 ETA           = Σ(số lượng × phút/đơn vị) ÷ (240 phút/ngày × số acc)
 ```
@@ -131,9 +131,6 @@ Chiết khấu cộng dồn nhưng chặn trần **30%**.
 - **Trang quản trị** có mật khẩu: sửa giá, thêm/xoá dịch vụ, sửa text/UI, quản lý mã, xuất `prices.js`
 - **Gói nhanh**: chip "Gói tuần / Gói tháng / La Hoàn / Khám phá map…" chọn 1 phát ra báo giá
 - Tick dịch vụ + stepper số lượng, giá cập nhật realtime
-- Báo giá in được / lưu PDF (`window.print`)
-- **Sao chép báo giá** dạng text để dán vào Zalo / Discord / Facebook
-- **Chia sẻ link** — toàn bộ lựa chọn được mã hoá vào URL (`#q=...`), khách mở là thấy đúng báo giá
 - Tự lưu lựa chọn vào `localStorage`
 - Responsive, hỗ trợ dark/light theo hệ thống
 

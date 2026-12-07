@@ -81,14 +81,6 @@
         <div class="presets" id="presets"></div>
         <div class="svc-list" id="svc-list"></div>
 
-        <label class="svc" style="margin-top:12px;cursor:pointer" for="loyal">
-          <div class="svc-main">
-            <div class="svc-name" data-txt="loyalLabel">Khách quen / được giới thiệu</div>
-            <div class="svc-desc" data-txt="loyalDesc">Giảm thêm 5% cho khách đã dùng dịch vụ.</div>
-          </div>
-          <input type="checkbox" id="loyal" style="width:20px;height:20px;accent-color:#c99a3f" />
-        </label>
-
         <div class="ref-block">
           <h3 data-txt="refTitle">3. Mã giới thiệu / voucher</h3>
           <p class="hint" data-txt="refHint">Được bạn bè giới thiệu? Nhập mã để được giảm giá.</p>
@@ -127,20 +119,13 @@
         </div>
 
         <div class="q-note">
-          Thời gian dự kiến <b id="q-eta">—</b><br />
           <span data-txt="quoteNote">Giá đã gồm công cày, không gồm phí nạp hay mua nguyên thạch.</span>
           <div id="q-speed-note" class="q-speed-note" hidden></div>
         </div>
 
         <div class="q-actions">
           <button class="btn primary" id="btn-order" type="button" data-txt="orderBtn">Tạo đơn &amp; nhận mã đơn</button>
-          <button class="btn" id="btn-copy" type="button">Sao chép báo giá</button>
-          <button class="btn" id="btn-share" type="button">Chia sẻ link báo giá</button>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <button class="btn ghost" id="btn-print" type="button">In / Lưu PDF</button>
-            <button class="btn ghost" id="btn-reset" type="button">Xoá chọn</button>
-          </div>
-          <a class="btn" data-shop="zalo" href="#" target="_blank" rel="noopener">Chốt đơn qua Zalo</a>
+          <button class="btn ghost" id="btn-reset" type="button">Xoá chọn</button>
         </div>
       </aside>
     </div>
