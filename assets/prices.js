@@ -6,9 +6,9 @@ window.SITE = {
     "hotline": "09xx xxx xxx",
     "zalo": "https://zalo.me/09xxxxxxxx",
     "discord": "https://discord.gg/xxxxxxx",
-    "minutesPerDay": 0,
-    "depositPercent": 0,
-    "quoteValidDays": 0,
+    "minutesPerDay": 240,
+    "depositPercent": 50,
+    "quoteValidDays": 7,
     "adminPassHash": "c8bf24ba4e30e9cc53060309f94a469682a8266f1f2f32936434f8b25486a486",
     "bank": {
       "name": "",
