@@ -34,16 +34,17 @@ Mở `https://<user>.github.io/<repo>/admin.html`
 > `prices.js`, ai rành code vẫn đọc được). Đừng dùng mật khẩu bạn dùng ở nơi khác. Cần bảo mật thật
 > thì phải có backend (Supabase/Firebase) kiểm tra quyền.
 
-## Mã giới thiệu & voucher
+## Mã giới thiệu & voucher (giảm 5% cho cả 2)
 
-Mô hình: **A giới thiệu B → B giảm ngay, A nhận voucher cho đơn sau.**
+Mô hình: **A giới thiệu B → B giảm ngay 5%, A nhận voucher 5% cho đơn sau.**
 
 - A chia sẻ link: `https://...github.io/hganh9128/?ref=HGANG-9128`
-- B mở link → mã tự điền → báo giá trừ % của B, kèm dòng "người giới thiệu bạn nhận voucher −10%".
+- B mở link → mã tự điền → báo giá trừ 5%, kèm dòng "người giới thiệu bạn nhận voucher 5%".
 - B bấm **Tạo đơn & nhận mã đơn** → hệ thống sinh mã `GH-2607-8K3F` và **mã giới thiệu riêng**
   `GT-XXXX` cho B, kèm link `?ref=GT-XXXX` để B chia sẻ tiếp.
-- Shop xác nhận đơn, thu tiền. Nếu tặng voucher cho A: tab **Giới thiệu** → 🎲 tạo mã loại
-  **Voucher** → gửi A qua Zalo.
+- Shop xác nhận đơn, thu tiền. Khi đơn của B chuyển sang **Đã thanh toán** trong admin → hệ thống
+  **tự phát voucher 5%** cho A (mã `VC-XXXXX`, ghi vào cột `voucher` của đơn). Shop chỉ cần gửi mã cho A.
+- Cần tặng voucher tay (khách quen, đền bù…): tab **Đơn hàng** → mục **Tạo voucher**.
 
 Cấu hình ở `referral` trong `prices.js` (hoặc tab **Giới thiệu** trong admin):
 
@@ -70,13 +71,22 @@ Mục **Tra cứu đơn** (`#don-hang`): nhập SĐT → xem lịch sử đơn, 
 
 Mặc định chạy **chế độ demo** (lưu trên trình duyệt khách). Bật lưu thật bằng Google Sheet:
 
-1. Làm theo [`HUONG-DAN-API.md`](HUONG-DAN-API.md) → lấy URL `/exec`.
-2. Admin → tab **Đơn hàng** → dán vào `api.endpoint` → tải `prices.js` → commit.
-3. (Tuỳ chọn) Dán webhook Discord vào `DISCORD_WEBHOOK` trong `Code.gs` để nhận thông báo đơn mới.
+1. Làm theo [`HUONG-DAN-API.md`](HUONG-DAN-API.md) → lấy URL `/exec` và đặt `ADMIN_KEY`.
+2. Admin → tab **Đơn hàng** → dán `api.endpoint` + `ADMIN_KEY` → **Lưu & kiểm tra kết nối**.
+3. Tải `prices.js` → commit (chỉ URL `/exec` cần nằm trong `prices.js`; `ADMIN_KEY` chỉ lưu trên máy bạn).
+4. (Tuỳ chọn) Dán webhook Discord vào `DISCORD_WEBHOOK` trong `Code.gs` để nhận thông báo đơn mới.
+
+Trong tab **Đơn hàng** của admin, sau khi kết nối:
+
+- **Tải đơn** — xem 50 đơn gần nhất, lọc theo SĐT / trạng thái.
+- Đổi trạng thái bằng ô chọn → **Lưu trạng thái**. Khách tra cứu thấy ngay trạng thái mới.
+- Chuyển sang **Đã thanh toán** → tự sinh voucher cho chủ mã giới thiệu (hiện toast + mã trong thẻ đơn).
+- **Tạo voucher** — nhập tên, % giảm, số lần dùng, hạn dùng → nhận mã + lời nhắn copy sẵn.
 
 | Cấu hình | Ý nghĩa |
 |---|---|
 | `api.endpoint` | URL Apps Script. Để trống = chế độ demo |
+| `ADMIN_KEY` (trong `Code.gs`) | Khoá cho lệnh quản trị; nhập đúng chuỗi này trong admin. Không nằm trong `prices.js` |
 | `order.enabled` | Cho phép khách tạo đơn trên web |
 | `order.prefix` | Tiền tố mã đơn (mặc định `GH`) |
 | `shop.bank` | Ngân hàng / số TK / chủ TK hiện trong nội dung xác nhận |
@@ -115,8 +125,10 @@ Chiết khấu cộng dồn nhưng chặn trần **30%**.
 
 - **Tạo đơn + mã đơn** `GH-YYMM-XXXX`, gửi xác nhận qua Zalo/Discord
 - **Lịch sử thuê** — khách tra cứu bằng SĐT, thấy trạng thái đơn
+- **Quản lý đơn trong admin** — xem/lọc đơn, đổi trạng thái bằng nút, không cần mở Google Sheet
 - **Mã giới thiệu tự sinh** cho từng khách, kèm link `?ref=` chia sẻ tiếp
-- **Mã giới thiệu / voucher** — khách nhập mã được giảm ngay, chủ mã nhận voucher đơn sau
+- **Giới thiệu 5% / 5%** — khách nhập mã giảm 5% ngay, chủ mã nhận voucher 5% đơn sau
+- **Tự phát voucher** khi đơn chuyển *Đã thanh toán* + công cụ **tạo voucher** trong admin
 - **Trang quản trị** có mật khẩu: sửa giá, thêm/xoá dịch vụ, sửa text/UI, quản lý mã, xuất `prices.js`
 - **Gói nhanh**: chip "Gói tuần / Gói tháng / La Hoàn / Khám phá map…" chọn 1 phát ra báo giá
 - Tick dịch vụ + stepper số lượng, giá cập nhật realtime

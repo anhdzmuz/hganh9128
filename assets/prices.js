@@ -139,16 +139,16 @@ window.SITE = {
     enabled: true,
     endpoint: '',
     percent: 5,        // % giảm ngay cho NGƯỜI ĐƯỢC giới thiệu (B)
-    rewardPercent: 10, // % voucher tặng NGƯỜI GIỚI THIỆU (A), dùng cho đơn sau
+    rewardPercent: 5,  // % voucher tặng NGƯỜI GIỚI THIỆU (A), dùng cho đơn sau
     voucherNote:
-      'Người giới thiệu bạn nhận voucher giảm 10% cho đơn kế tiếp sau khi đơn của bạn được thanh toán.',
+      'Người giới thiệu bạn nhận voucher giảm 5% cho đơn kế tiếp sau khi đơn của bạn được thanh toán.',
     codes: [
       {
         code: 'HGANG-9128',
         type: 'referral',
         owner: 'Anh Dzmuz',
         percent: 5,        // để trống = dùng percent ở trên
-        reward: 10,        // để trống = dùng rewardPercent ở trên
+        reward: 5,         // để trống = dùng rewardPercent ở trên
         active: true,
         expires: '',
         maxUses: 0,
@@ -216,7 +216,7 @@ window.SITE = {
       'Chưa nối Google Sheet nên đơn chỉ lưu trên trình duyệt này. Xem HUONG-DAN-API.md để lưu đơn thật.',
     refShareTitle: 'Mã giới thiệu của bạn',
     refShareNote:
-      'Gửi link này cho bạn bè — họ được giảm ngay, bạn nhận voucher cho đơn sau.',
+      'Gửi link này cho bạn bè — họ được giảm 5% ngay, bạn nhận voucher 5% cho đơn sau.',
     historyTitle: 'Tra cứu đơn hàng',
     historyNote:
       'Nhập số điện thoại đã dùng khi tạo đơn để xem lịch sử đơn và mã giới thiệu của bạn.',

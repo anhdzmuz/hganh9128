@@ -483,7 +483,7 @@ function renderReferral() {
         <li>B mở link <code>?ref=MÃ-CỦA-A</code> → thấy giảm ${r.percent}% → tạo đơn (có mã đơn) → gửi shop.</li>
         <li>Shop thu tiền của B.</li>
         <li>Hệ thống tự sinh mã giới thiệu riêng cho B (dạng <code>GT-XXXX</code>) — B chia sẻ tiếp cho người khác.</li>
-        <li>Nếu muốn tặng voucher cho A: tab này → 🎲 tạo mã loại <b>Voucher</b>, % = ${r.rewardPercent}, ghi tên A → gửi A qua Zalo.</li>
+        <li>Nếu muốn tặng voucher cho A: vào tab <b>Đơn hàng</b> → mục <b>Tạo voucher</b>, hoặc để hệ thống tự phát khi đơn của B chuyển <b>Đã thanh toán</b>.</li>
       </ol>
     </div>
   </div>`;
@@ -491,30 +491,66 @@ function renderReferral() {
 
 function renderOrders() {
   const api = cfg.api || {};
-  const o = cfg.order || {};
-  const dl = api.endpoint ? 'Đã kết nối' : 'Chưa kết nối — đơn chỉ lưu trên máy khách';
+  const connected = String(api.endpoint || '').trim() ? 'Đã nhập endpoint' : 'Chưa kết nối';
   return `
-  <p class="hintline">Tạo mã đơn, lưu lịch sử thuê, tự sinh mã giới thiệu. Dữ liệu nằm trên Google Sheet (miễn phí).</p>
+  <p class="hintline">Đơn lưu online trên Google Sheet. Tại đây xem đơn, đổi trạng thái và phát voucher — không cần mở Sheet.</p>
 
   <div class="a-card">
-    <div class="a-card-head"><h3>Kết nối Google Sheet</h3><span class="spacer"></span><span class="pill">${dl}</span></div>
+    <div class="a-card-head"><h3>1. Kết nối</h3><span class="spacer"></span><span class="pill" id="adm-conn-state">${connected}</span></div>
     <div class="a-grid">
       ${F('API endpoint — URL Apps Script kết thúc bằng /exec', 'api.endpoint', { wide: true })}
+      <label class="fld-wrap wide">
+        <span class="fld-lbl">Khoá admin (ADMIN_KEY trong Code.gs) — chỉ lưu trên máy này, không nằm trong prices.js</span>
+        <input type="password" id="adm-key" autocomplete="off" />
+      </label>
     </div>
+    <div class="row-actions" style="margin-top:10px">
+      <button class="btn primary" id="adm-connect" type="button">Lưu &amp; kiểm tra kết nối</button>
+    </div>
+    <div id="adm-conn-msg" class="hintline" style="margin-top:8px"></div>
     <div class="note-box" style="margin-top:12px">
-      <b>Cách bật (5 phút):</b>
-      <ol>
-        <li>Tạo Google Sheet mới → <b>Extensions → Apps Script</b>.</li>
-        <li>Dán toàn bộ <code>apps-script/Code.gs</code> → Save → chạy hàm <code>setup()</code> một lần.</li>
-        <li><b>Deploy → New deployment → Web app</b> · Execute as <code>Me</code> · Access <code>Anyone</code>.</li>
-        <li>Copy URL <code>/exec</code> dán vào ô trên → tải <code>prices.js</code> → commit.</li>
-      </ol>
-      Chi tiết: <code>HUONG-DAN-API.md</code> trong repo. Mỗi lần sửa <code>Code.gs</code> phải deploy <b>New version</b>.
+      <b>Chưa có backend?</b> Làm theo <code>HUONG-DAN-API.md</code> (5 phút): tạo Google Sheet → dán
+      <code>apps-script/Code.gs</code> → chạy <code>setup()</code> → Deploy Web app → dán URL vào ô trên.
+      Nhớ đổi <code>ADMIN_KEY</code> trong code và nhập đúng chuỗi đó ở đây.
     </div>
   </div>
 
   <div class="a-card">
-    <div class="a-card-head"><h3>Tuỳ chọn đơn hàng</h3></div>
+    <div class="a-card-head"><h3>2. Đơn gần đây</h3><span class="spacer"></span>
+      <button class="btn sm" id="adm-refresh" type="button">Tải đơn</button>
+    </div>
+    <div class="adm-filter">
+      <input type="tel" id="adm-phone" placeholder="Lọc theo SĐT (trống = tất cả)" />
+      <select id="adm-status-filter">
+        <option value="">Mọi trạng thái</option>
+        <option value="new">Chờ xác nhận</option>
+        <option value="confirmed">Đã xác nhận</option>
+        <option value="paid">Đã thanh toán</option>
+        <option value="done">Hoàn thành</option>
+        <option value="cancelled">Đã huỷ</option>
+      </select>
+    </div>
+    <div id="adm-orders"><p class="hintline">Bấm “Tải đơn” để xem.</p></div>
+  </div>
+
+  <div class="a-card">
+    <div class="a-card-head"><h3>3. Tạo voucher</h3></div>
+    <p class="hintline">Voucher dùng 1 lần, gửi cho khách quen / người giới thiệu. Khi đơn có mã giới thiệu chuyển sang <b>Đã thanh toán</b>, hệ thống tự phát voucher cho chủ mã.</p>
+    <div class="a-grid">
+      <label class="fld-wrap"><span class="fld-lbl">Tên khách nhận</span><input id="vc-owner" maxlength="60" /></label>
+      <label class="fld-wrap"><span class="fld-lbl">SĐT (không bắt buộc)</span><input id="vc-phone" type="tel" maxlength="15" /></label>
+      <label class="fld-wrap"><span class="fld-lbl">% giảm</span><input id="vc-percent" type="number" min="1" max="100" value="${Number(cfg.referral.rewardPercent) || 5}" /></label>
+      <label class="fld-wrap"><span class="fld-lbl">Số lần dùng</span><input id="vc-max" type="number" min="1" value="1" /></label>
+      <label class="fld-wrap"><span class="fld-lbl">Hết hạn (YYYY-MM-DD, trống = không)</span><input id="vc-expires" placeholder="2026-12-31" /></label>
+    </div>
+    <div class="row-actions" style="margin-top:10px">
+      <button class="btn primary" id="vc-create" type="button">Tạo voucher</button>
+    </div>
+    <div id="vc-result" style="margin-top:10px"></div>
+  </div>
+
+  <div class="a-card">
+    <div class="a-card-head"><h3>4. Tuỳ chọn</h3></div>
     <div class="a-grid">
       ${F('Tiền tố mã đơn (ví dụ GH → GH-2607-8K3F)', 'order.prefix')}
     </div>
@@ -527,21 +563,211 @@ function renderOrders() {
   </div>
 
   <div class="a-card">
-    <div class="a-card-head"><h3>Quản lý đơn</h3></div>
-    <div class="note-box">
-      <ol>
-        <li>Mở Google Sheet → tab <b>orders</b>: mỗi đơn 1 dòng, có mã đơn, tên, SĐT, tổng tiền, trạng thái.</li>
-        <li>Đổi cột <b>status</b>: <code>new</code> → <code>confirmed</code> → <code>paid</code> → <code>done</code> (hoặc <code>cancelled</code>).</li>
-        <li>Khách nhập SĐT ở mục <b>Tra cứu đơn</b> trên web sẽ thấy đúng trạng thái này.</li>
-        <li>Tab <b>codes</b> là danh sách mã giới thiệu/voucher — mã tự sinh nằm ở đây.</li>
-      </ol>
-    </div>
-  </div>
-
-  <div class="a-card">
-    <div class="a-card-head"><h3>Thông báo Discord</h3></div>
-    <p class="hintline">Để nhận thông báo đơn mới: mở <code>apps-script/Code.gs</code>, dán webhook vào hằng số <code>DISCORD_WEBHOOK</code> rồi deploy new version. Webhook không lộ ra phía khách.</p>
+    <div class="a-card-head"><h3>5. Thông báo Discord</h3></div>
+    <p class="hintline">Để nhận thông báo đơn mới: dán webhook vào <code>DISCORD_WEBHOOK</code> trong <code>apps-script/Code.gs</code> rồi deploy <b>New version</b>. Webhook không lộ ra phía khách.</p>
   </div>`;
+}
+
+/* ---------- Quản trị đơn (runtime, gọi API) ---------- */
+const ORDER_STATUS = {
+  new: 'Chờ xác nhận',
+  confirmed: 'Đã xác nhận',
+  paid: 'Đã thanh toán',
+  done: 'Hoàn thành',
+  cancelled: 'Đã huỷ',
+};
+
+function adminKey() {
+  return localStorage.getItem('site.adminKey') || '';
+}
+function adminEndpoint() {
+  return String((cfg.api && cfg.api.endpoint) || (BASE.api && BASE.api.endpoint) || '').trim();
+}
+function money(n) {
+  return new Intl.NumberFormat('vi-VN').format(Math.max(0, Math.round(Number(n) || 0))) + '₫';
+}
+function shortDate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso || '');
+  const p = (x) => String(x).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function apiJson(action, params) {
+  return new Promise((resolve, reject) => {
+    const base = adminEndpoint();
+    if (!base) return reject(new Error('chưa nhập API endpoint'));
+    const cb = '__adm' + Math.random().toString(36).slice(2);
+    const s = document.createElement('script');
+    let done = false;
+    let timer = null;
+    const cleanup = () => {
+      if (timer) clearTimeout(timer);
+      try {
+        delete window[cb];
+      } catch (_) {}
+      if (s.parentNode) s.remove();
+    };
+    const finish = (fn, arg) => {
+      if (done) return;
+      done = true;
+      cleanup();
+      fn(arg);
+    };
+    window[cb] = (res) => finish(resolve, res);
+    s.onerror = () => finish(reject, new Error('không gọi được API (kiểm tra URL / quyền truy cập)'));
+    timer = setTimeout(() => finish(reject, new Error('hết thời gian chờ')), 20000);
+
+    const qs = Object.entries(Object.assign({ action, callback: cb, t: Date.now() }, params))
+      .filter(([, v]) => v !== undefined && v !== null && v !== '')
+      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+      .join('&');
+    s.src = base + (base.includes('?') ? '&' : '?') + qs;
+    document.head.appendChild(s);
+  });
+}
+
+function orderCardHtml(o) {
+  const opts = Object.entries(ORDER_STATUS)
+    .map(([v, label]) => `<option value="${v}"${o.status === v ? ' selected' : ''}>${label}</option>`)
+    .join('');
+  const voucher = o.voucher
+    ? `<div class="adm-order-voucher">Voucher: <b>${esc(o.voucher)}</b></div>`
+    : '';
+  return `
+  <div class="adm-order">
+    <div class="adm-order-top">
+      <b class="adm-order-code">${esc(o.code)}</b>
+      <span class="pill">${esc(ORDER_STATUS[o.status] || o.status)}</span>
+    </div>
+    <div class="adm-order-meta">${shortDate(o.time)} · ${esc(o.name)} · ${esc(o.phone)}</div>
+    <div class="adm-order-items">${esc(o.items)}</div>
+    <div class="adm-order-meta">Tổng <b>${money(o.total)}</b> · Cọc ${money(o.deposit)}${
+      o.ref ? ` · Mã GT: <b>${esc(o.ref)}</b>` : ''
+    }</div>
+    ${voucher}
+    <div class="adm-order-actions">
+      <select data-status-for="${esc(o.code)}">${opts}</select>
+      <button class="btn sm primary" data-save-status="${esc(o.code)}" type="button">Lưu trạng thái</button>
+    </div>
+  </div>`;
+}
+
+async function loadAdminOrders(panel) {
+  const box = $('#adm-orders', panel);
+  box.innerHTML = '<p class="hintline">Đang tải…</p>';
+  try {
+    const res = await apiJson('adminorders', {
+      key: adminKey(),
+      phone: $('#adm-phone', panel).value.trim(),
+      status: $('#adm-status-filter', panel).value,
+      limit: 50,
+    });
+    if (!res || !res.ok) throw new Error(res && res.error === 'unauthorized' ? 'sai khoá admin' : (res && res.error) || 'lỗi');
+    if (!res.orders.length) {
+      box.innerHTML = '<p class="hintline">Không có đơn nào khớp.</p>';
+      return;
+    }
+    box.innerHTML = res.orders.map(orderCardHtml).join('');
+  } catch (e) {
+    box.innerHTML = `<p class="hintline" style="color:var(--danger)">Lỗi: ${esc(e.message)}</p>`;
+  }
+}
+
+async function saveOrderStatus(panel, code) {
+  const sel = panel.querySelector(`[data-status-for="${code}"]`);
+  if (!sel) return;
+  try {
+    const res = await apiJson('setstatus', { key: adminKey(), code, status: sel.value });
+    if (!res || !res.ok) throw new Error(res && res.error === 'unauthorized' ? 'sai khoá admin' : (res && res.error) || 'lỗi');
+    if (res.voucher) {
+      toast(`Đã cập nhật. Voucher cho người giới thiệu: ${res.voucher.code} (−${res.voucher.percent}%)`);
+    } else {
+      toast('Đã cập nhật trạng thái');
+    }
+    loadAdminOrders(panel);
+  } catch (e) {
+    toast('Lỗi: ' + e.message);
+  }
+}
+
+async function createVoucherUI(panel) {
+  const out = $('#vc-result', panel);
+  const owner = $('#vc-owner', panel).value.trim();
+  const percent = Number($('#vc-percent', panel).value);
+  if (!owner) return toast('Nhập tên khách nhận voucher');
+  if (!percent || percent <= 0 || percent > 100) return toast('% giảm phải từ 1 đến 100');
+
+  out.innerHTML = '<p class="hintline">Đang tạo…</p>';
+  try {
+    const res = await apiJson('adminvoucher', {
+      key: adminKey(),
+      owner,
+      phone: $('#vc-phone', panel).value.trim(),
+      percent,
+      maxUses: $('#vc-max', panel).value || 1,
+      expires: $('#vc-expires', panel).value.trim(),
+    });
+    if (!res || !res.ok) throw new Error(res && res.error === 'unauthorized' ? 'sai khoá admin' : (res && res.error) || 'lỗi');
+
+    const v = res.voucher;
+    const baseUrl = location.href.split(/[?#]/)[0].replace(/admin\.html?$/i, '');
+    const msg = `Voucher ${v.code} — giảm ${v.percent}% cho đơn tiếp theo. Nhập mã ở ô "Mã giới thiệu / voucher" trên web: ${baseUrl}`;
+    out.innerHTML = `
+      <div class="note-box">
+        <b style="font-size:16px;color:var(--gold)">${esc(v.code)}</b> — giảm ${v.percent}% · ${v.maxUses} lần dùng
+        <div class="hintline" style="margin-top:6px">${esc(msg)}</div>
+        <div class="row-actions" style="margin-top:8px">
+          <button class="btn sm" type="button" data-copy-text="${esc(msg)}">Copy lời nhắn</button>
+        </div>
+      </div>`;
+    toast('Đã tạo voucher ' + v.code);
+  } catch (e) {
+    out.innerHTML = `<p class="hintline" style="color:var(--danger)">Lỗi: ${esc(e.message)}</p>`;
+  }
+}
+
+function initOrdersPanel(panel) {
+  const keyInput = $('#adm-key', panel);
+  if (keyInput) keyInput.value = adminKey();
+
+  $('#adm-connect', panel).addEventListener('click', async () => {
+    localStorage.setItem('site.adminKey', keyInput.value.trim());
+    const msg = $('#adm-conn-msg', panel);
+    msg.textContent = 'Đang kiểm tra…';
+    msg.style.color = '';
+    try {
+      const res = await apiJson('adminorders', { key: adminKey(), limit: 1 });
+      if (!res || !res.ok) throw new Error(res && res.error === 'unauthorized' ? 'sai khoá admin' : (res && res.error) || 'lỗi');
+      msg.textContent = `Kết nối OK — Sheet đang có ${res.total} đơn.`;
+      msg.style.color = 'var(--teal)';
+      $('#adm-conn-state', panel).textContent = 'Đã kết nối';
+    } catch (e) {
+      msg.textContent = 'Không kết nối được: ' + e.message;
+      msg.style.color = 'var(--danger)';
+      $('#adm-conn-state', panel).textContent = 'Lỗi kết nối';
+    }
+  });
+
+  $('#adm-refresh', panel).addEventListener('click', () => loadAdminOrders(panel));
+  $('#adm-phone', panel).addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      loadAdminOrders(panel);
+    }
+  });
+
+  if (!panel.dataset.bound) {
+    panel.addEventListener('click', (e) => {
+      const save = e.target.closest('[data-save-status]');
+      if (save) return saveOrderStatus(panel, save.dataset.saveStatus);
+      const copyBtn = e.target.closest('[data-copy-text]');
+      if (copyBtn) return copy(copyBtn.dataset.copyText, 'Đã copy');
+    });
+    panel.dataset.bound = '1';
+  }
+
+  $('#vc-create', panel).addEventListener('click', () => createVoucherUI(panel));
 }
 
 /* ---------- Render ---------- */
@@ -586,6 +812,7 @@ function render(tab = currentTab) {
       toast(t.checked ? 'Đã bật xem trước bằng bản nháp' : 'Đã tắt xem trước');
     });
   }
+  if (tab === 'orders') initOrdersPanel(panel);
 }
 
 /* ---------- Thêm / xoá / đổi thứ tự ---------- */
@@ -834,9 +1061,12 @@ function toast(msg) {
 }
 
 /* ---------- Khởi động ---------- */
+let appReady = false;
 function showApp() {
   $('#login').hidden = true;
   $('#app').hidden = false;
+  if (appReady) return; // tránh gắn sự kiện 2 lần
+  appReady = true;
   render('services');
   bindEvents();
 }

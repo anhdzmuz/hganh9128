@@ -23,17 +23,22 @@ const TAB_ORDERS = 'orders';
 const TAB_CLAIMS = 'claims';
 
 const CODES_HEAD = ['code', 'type', 'owner', 'phone', 'percent', 'reward', 'active', 'expires', 'maxUses', 'uses', 'note'];
-const ORDERS_HEAD = ['time', 'code', 'customer', 'phone', 'items', 'subtotal', 'total', 'deposit', 'status', 'ref', 'ownCode', 'server', 'ar', 'speed', 'accounts', 'note', 'updated'];
+const ORDERS_HEAD = ['time', 'code', 'customer', 'phone', 'items', 'subtotal', 'total', 'deposit', 'status', 'ref', 'ownCode', 'server', 'ar', 'speed', 'accounts', 'note', 'updated', 'voucher'];
 const CLAIMS_HEAD = ['time', 'code', 'customer', 'phone', 'total', 'items', 'status', 'note'];
 
 /* ---------- Cấu hình ---------- */
 const ORDER_PREFIX = 'GH';            // mã đơn: GH-YYMM-XXXX
 const DEFAULT_REF_PERCENT = 5;        // % giảm cho người nhập mã
-const DEFAULT_REF_REWARD = 10;        // % voucher cho chủ mã
+const DEFAULT_REF_REWARD = 5;         // % voucher cho chủ mã
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000; // chống tạo trùng đơn trong 10 phút
 const MAX_HISTORY = 30;               // số đơn trả về khi tra cứu
 const TIMEZONE = 'Asia/Ho_Chi_Minh';
 const DISCORD_WEBHOOK = '';           // dán webhook Discord vào đây (để trống = không thông báo)
+
+/* Khoá cho các lệnh quản trị (xem đơn, đổi trạng thái, tạo voucher).
+   ĐỔI thành chuỗi ngẫu nhiên riêng của bạn, rồi nhập đúng chuỗi đó trong admin → tab Đơn hàng.
+   Khoá này không nằm trong prices.js nên khách không đọc được. */
+const ADMIN_KEY = 'doi-khoa-nay-2026';
 
 /* ================= Tạo / sửa sheet ================= */
 function setup() {
@@ -112,6 +117,15 @@ function doGet(e) {
         break;
       case 'myref':
         out = myRef_(p.phone, p.name);
+        break;
+      case 'adminorders':
+        out = requireKey_(p.key) ? adminOrders_(p) : { ok: false, error: 'unauthorized' };
+        break;
+      case 'setstatus':
+        out = requireKey_(p.key) ? updateStatus_(p) : { ok: false, error: 'unauthorized' };
+        break;
+      case 'adminvoucher':
+        out = requireKey_(p.key) ? adminVoucher_(p) : { ok: false, error: 'unauthorized' };
         break;
       default:
         out = { ok: false, error: 'unknown_action' };
@@ -453,6 +467,154 @@ function myRef_(phoneRaw, name) {
   if (phoneKey.length < 9) return { ok: false, error: 'bad_phone' };
   const own = ownCodeFor_(phoneKey, String(name || '').trim().slice(0, 60));
   return { ok: true, code: own.code, percent: own.percent, reward: own.reward };
+}
+
+/* ================= Quản trị (cần ADMIN_KEY) ================= */
+const ALLOWED_STATUS = ['new', 'confirmed', 'paid', 'done', 'cancelled'];
+
+function requireKey_(key) {
+  return !!ADMIN_KEY && String(key || '') === ADMIN_KEY;
+}
+
+function adminOrders_(p) {
+  const t = table_(sheet_(TAB_ORDERS, ORDERS_HEAD));
+  const phone = digits_(p.phone);
+  const status = String(p.status || '');
+  const limit = Math.min(200, Math.max(1, Number(p.limit) || 50));
+
+  const orders = [];
+  for (let r = t.rows.length - 1; r >= 0 && orders.length < limit; r--) {
+    const row = t.rows[r];
+    if (phone && digits_(row[t.ix('phone')]) !== phone) continue;
+    if (status && String(row[t.ix('status')] || '') !== status) continue;
+    const o = orderFromRow_(t, row);
+    o.voucher = String(row[t.ix('voucher')] || '');
+    orders.push(o);
+  }
+  return { ok: true, orders: orders, total: t.rows.length };
+}
+
+function updateStatus_(p) {
+  const code = String(p.code || '').trim().toUpperCase();
+  const status = String(p.status || '').trim();
+  if (!code) return { ok: false, error: 'missing_code' };
+  if (ALLOWED_STATUS.indexOf(status) < 0) return { ok: false, error: 'bad_status' };
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, error: 'busy' };
+
+  try {
+    const sh = sheet_(TAB_ORDERS, ORDERS_HEAD);
+    const t = table_(sh);
+    const iCode = t.ix('code');
+
+    for (let r = 0; r < t.rows.length; r++) {
+      if (String(t.rows[r][iCode] || '').trim().toUpperCase() !== code) continue;
+
+      sh.getRange(r + 2, t.ix('status') + 1).setValue(status);
+      if (t.ix('updated') >= 0) sh.getRange(r + 2, t.ix('updated') + 1).setValue(new Date());
+
+      // đánh dấu đã thanh toán → tự phát voucher cho người giới thiệu
+      let voucher = null;
+      if (status === 'paid') voucher = issueVoucher_(t, t.rows[r], sh, r + 2);
+
+      return { ok: true, code: code, status: status, voucher: voucher };
+    }
+    return { ok: false, error: 'not_found' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function issueVoucher_(t, row, orderSheet, rowIndex) {
+  const iVoucher = t.ix('voucher');
+  if (iVoucher >= 0 && row[iVoucher]) {
+    return { code: String(row[iVoucher]), existing: true, percent: DEFAULT_REF_REWARD };
+  }
+
+  const ref = String(row[t.ix('ref')] || '').trim().toUpperCase();
+  if (!ref) return null;
+
+  const found = findCode_(ref);
+  if (!found) return null;
+
+  const info = codeInfo_(found);
+  if (!info.ok) return null;
+
+  const iPhone = found.table.ix('phone');
+  const ownerPhone = iPhone >= 0 ? found.row[iPhone] : '';
+  const voucher = createVoucher_(
+    info.owner,
+    ownerPhone,
+    info.reward > 0 ? info.reward : DEFAULT_REF_REWARD,
+    1,
+    '',
+    'Voucher tự phát từ đơn ' + String(row[t.ix('code')] || '')
+  );
+
+  if (iVoucher >= 0) orderSheet.getRange(rowIndex, iVoucher + 1).setValue(voucher.code);
+  return voucher;
+}
+
+function createVoucher_(owner, phone, percent, maxUses, expires, note) {
+  const cs = sheet_(TAB_CODES, CODES_HEAD);
+  const t = table_(cs);
+  const iCode = t.ix('code');
+
+  const used = {};
+  t.rows.forEach(function (row) {
+    used[String(row[iCode] || '').trim().toUpperCase()] = true;
+  });
+
+  let code = '';
+  for (let i = 0; i < 50; i++) {
+    code = 'VC-' + randomText_(5);
+    if (!used[code]) break;
+  }
+
+  const pct = Number(percent);
+  const max = Number(maxUses);
+  let exp = expires || '';
+  if (exp) {
+    const d = new Date(exp);
+    exp = isNaN(d.getTime()) ? '' : d;
+  }
+
+  cs.appendRow([
+    code,
+    'voucher',
+    String(owner || '').slice(0, 60),
+    digits_(phone),
+    isNaN(pct) || pct <= 0 ? DEFAULT_REF_REWARD : Math.min(100, pct),
+    0,
+    true,
+    exp,
+    isNaN(max) || max < 0 ? 1 : max,
+    0,
+    String(note || '').slice(0, 200),
+  ]);
+
+  return {
+    code: code,
+    type: 'voucher',
+    owner: String(owner || ''),
+    percent: isNaN(pct) || pct <= 0 ? DEFAULT_REF_REWARD : Math.min(100, pct),
+    maxUses: isNaN(max) || max < 0 ? 1 : max,
+  };
+}
+
+function adminVoucher_(p) {
+  const percent = Number(p.percent);
+  if (isNaN(percent) || percent <= 0 || percent > 100) return { ok: false, error: 'bad_percent' };
+  const v = createVoucher_(
+    p.owner,
+    p.phone,
+    percent,
+    p.maxUses === '' || p.maxUses === undefined ? 1 : p.maxUses,
+    p.expires,
+    p.note || 'tạo từ admin'
+  );
+  return { ok: true, voucher: v };
 }
 
 /* ================= API ghi cũ: khách bấm "gửi mã" =================
