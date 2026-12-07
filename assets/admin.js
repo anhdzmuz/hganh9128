@@ -292,18 +292,6 @@ function renderDiscounts() {
 
 function renderTexts() {
   const t = cfg.texts;
-  const stats = t.stats
-    .map(
-      (s, i) => `
-    <div class="a-grid" style="margin-bottom:10px">
-      ${F('Số liệu', `texts.stats.${i}.value`)}
-      ${F('Mô tả', `texts.stats.${i}.label`)}
-      <div class="row-actions" style="padding-bottom:4px">
-        <button class="icon-btn del" data-del="texts.stats.${i}" title="Xoá">🗑</button>
-      </div>
-    </div>`
-    )
-    .join('');
 
   const cards = t.policyCards
     .map(
@@ -334,18 +322,11 @@ function renderTexts() {
         <textarea data-path="texts.heroTitle"></textarea></label>
       ${TA('Đoạn mô tả', 'texts.heroLead')}
     </div>
-    <div class="sub-block">
-      <h4>4 số liệu nổi bật</h4>
-      ${stats}
-      <button class="add-row" data-add="texts.stats">+ Thêm số liệu</button>
-    </div>
   </div>
 
   <div class="a-card">
     <div class="a-card-head"><h3>Tiêu đề các mục</h3></div>
     <div class="a-grid">
-      ${F('Mục bảng giá — tiêu đề', 'texts.priceTitle')}
-      ${F('Mục bảng giá — ghi chú', 'texts.priceNote')}
       ${F('Mục báo giá — tiêu đề', 'texts.calcTitle')}
       ${F('Mục báo giá — ghi chú', 'texts.calcNote')}
       ${F('Khối 1 — tiêu đề', 'texts.formTitle')}

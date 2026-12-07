@@ -204,17 +204,6 @@ function buildPresets() {
   });
 }
 
-function buildPriceCards() {
-  $('#price-grid').innerHTML = SERVICES.map(
-    (s) => `
-    <article class="price-card">
-      <h3>${s.name}</h3>
-      <p>${s.desc || ''}</p>
-      <div class="amount">${vnd(s.price)} <small>/ ${s.per && s.per > 1 ? `${s.per}&nbsp;${s.unit}` : s.unit}</small></div>
-    </article>`
-  ).join('');
-}
-
 /* ---------- Mã giới thiệu / voucher ---------- */
 function findLocalCode(code) {
   const all = (REF.codes || []).concat(window.LOCAL_REF_CODES || []);
@@ -554,7 +543,6 @@ function init() {
   buildSelect('accounts', ACCOUNT_TIERS);
   buildServiceRows();
   buildPresets();
-  buildPriceCards();
 
   loadState();
   syncInputs();
