@@ -96,6 +96,15 @@ window.SITE = {
       "count": 3
     }
   ],
+  "maps": [
+    { "id": "mondstadt", "label": "Mondstadt" },
+    { "id": "liyue", "label": "Liyue" },
+    { "id": "inazuma", "label": "Inazuma" },
+    { "id": "sumeru", "label": "Sumeru" },
+    { "id": "fontaine", "label": "Fontaine" },
+    { "id": "natlan", "label": "Natlan" },
+    { "id": "snezhnaya", "label": "Snezhnaya" }
+  ],
   "services": [
     {
       "id": "daily",

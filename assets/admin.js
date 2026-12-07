@@ -23,7 +23,7 @@ let saveTimer = null;
 function normalize(c) {
   c.shop = c.shop || clone(BASE.shop);
   c.shop.bank = Object.assign({ name: '', number: '', holder: '' }, c.shop.bank || {});
-  ['servers', 'arTiers', 'speeds', 'accounts', 'services', 'presets'].forEach((k) => {
+  ['servers', 'arTiers', 'speeds', 'accounts', 'services', 'presets', 'maps'].forEach((k) => {
     if (!Array.isArray(c[k]) || (k !== 'presets' && !c[k].length)) c[k] = clone(BASE[k]);
   });
   c.discounts = c.discounts || clone(BASE.discounts);
@@ -148,6 +148,36 @@ function renderServices() {
     )
     .join('')}
   <button class="add-row" data-add="services">+ Thêm dịch vụ</button>`;
+}
+
+function renderMaps() {
+  if (!cfg.maps.length) {
+    return `<div class="a-card"><p class="hintline">Chưa có map nào. Thêm ít nhất 1 map để dropdown trên web hoạt động.</p></div>
+      <button class="add-row" data-add="maps">+ Thêm map</button>`;
+  }
+  return `
+  <p class="hintline">Danh sách này hiện thành dropdown <b>Map / Khu vực</b> trên web, giống chọn Server. Thứ tự ở đây = thứ tự trong dropdown.</p>
+  ${cfg.maps
+    .map(
+      (m, i) => `
+    <div class="a-card">
+      <div class="a-card-head">
+        <h3>${esc(m.label || '(chưa đặt tên)')}</h3>
+        <span class="spacer"></span>
+        <div class="row-actions">
+          <button class="icon-btn" data-move="maps.${i}|-1" title="Lên">↑</button>
+          <button class="icon-btn" data-move="maps.${i}|1" title="Xuống">↓</button>
+          <button class="icon-btn del" data-del="maps.${i}" title="Xoá">🗑</button>
+        </div>
+      </div>
+      <div class="a-grid">
+        ${F('Tên map', `maps.${i}.label`)}
+        ${F('Mã map (không dấu, không cách)', `maps.${i}.id`)}
+      </div>
+    </div>`
+    )
+    .join('')}
+  <button class="add-row" data-add="maps">+ Thêm map</button>`;
 }
 
 function renderShop() {
@@ -744,6 +774,7 @@ function initOrdersPanel(panel) {
 /* ---------- Render ---------- */
 const RENDERERS = {
   services: renderServices,
+  maps: renderMaps,
   shop: renderShop,
   factors: renderFactors,
   presets: renderPresets,
@@ -805,6 +836,7 @@ const DEFAULTS = {
     minPerUnit: 30,
   }),
   presets: () => ({ label: 'Gói mới', qty: {} }),
+  maps: () => ({ id: uid('map'), label: 'Map mới' }),
   'discounts.longTerm': () => ({ minDays: 7, percent: 5, label: 'Gói mới' }),
   'discounts.combo': () => ({ minServices: 2, percent: 5, label: 'Combo mới' }),
   'texts.stats': () => ({ value: '0', label: 'mô tả' }),
@@ -840,7 +872,7 @@ function deleteItem(path) {
   const list = getPath(keys.join('.'));
   if (!Array.isArray(list)) return;
 
-  const protectedLists = ['servers', 'arTiers', 'speeds', 'accounts'];
+  const protectedLists = ['servers', 'arTiers', 'speeds', 'accounts', 'maps'];
   if (protectedLists.includes(keys.join('.')) && list.length <= 1) {
     return toast('Cần giữ ít nhất 1 dòng ở mục này');
   }

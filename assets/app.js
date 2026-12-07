@@ -29,6 +29,17 @@ const SERVERS = SITE.servers;
 const AR_TIERS = SITE.arTiers;
 const SPEEDS = SITE.speeds;
 const ACCOUNT_TIERS = SITE.accounts;
+const MAPS = (SITE.maps && SITE.maps.length)
+  ? SITE.maps
+  : [
+      { id: 'mondstadt', label: 'Mondstadt' },
+      { id: 'liyue', label: 'Liyue' },
+      { id: 'inazuma', label: 'Inazuma' },
+      { id: 'sumeru', label: 'Sumeru' },
+      { id: 'fontaine', label: 'Fontaine' },
+      { id: 'natlan', label: 'Natlan' },
+      { id: 'snezhnaya', label: 'Snezhnaya' },
+    ];
 const REF = SITE.referral || { enabled: false, codes: [], endpoint: '' };
 const API = SITE.api || {};
 // ưu tiên api.endpoint, sau đó referral.endpoint (cấu hình cũ)
@@ -40,6 +51,7 @@ const state = {
   ar: AR_TIERS[1].id,
   speed: SPEEDS[0].id,
   accounts: ACCOUNT_TIERS[0].id,
+  map: MAPS[0] ? MAPS[0].id : '',
   loyal: false,
   ref: '',
   qty: Object.fromEntries(SERVICES.map((s) => [s.id, 0])),
@@ -300,6 +312,7 @@ function calculate() {
   const selAr = AR_TIERS.find((x) => x.id === state.ar) || AR_TIERS[0];
   const selSpeed = SPEEDS.find((x) => x.id === state.speed) || SPEEDS[0];
   const selAcc = ACCOUNT_TIERS.find((x) => x.id === state.accounts) || ACCOUNT_TIERS[0];
+  const selMap = MAPS.find((x) => x.id === state.map) || MAPS[0] || null;
 
   const items = SERVICES.filter((s) => state.qty[s.id] > 0).map((s) => ({
     svc: s,
@@ -342,7 +355,7 @@ function calculate() {
 
   return {
     items, subtotal, factor, afterFactors, discounts, pct, discountAmount, total, days,
-    selServer, selAr, selSpeed, selAcc,
+    selServer, selAr, selSpeed, selAcc, selMap,
   };
 }
 
@@ -388,7 +401,7 @@ function renderQuote(c) {
     : `<div class="row"><span>Chiết khấu</span><b>—</b></div>`;
 
   $('#q-total').textContent = c.items.length ? vnd(c.total) : '0₫';
-  $('#q-context').textContent = `${c.selServer.label} · ${c.selAr.label} · ${c.selAcc.label}`;
+  $('#q-context').textContent = `${c.selServer.label} · ${c.selAr.label} · ${c.selAcc.label}${c.selMap ? ' · ' + c.selMap.label : ''}`;
   $('#q-valid').textContent = `Hiệu lực ${SHOP.quoteValidDays} ngày`;
 
   const speedNote = $('#q-speed-note');
@@ -457,6 +470,7 @@ function loadState() {
   state.ar = pick(AR_TIERS, raw.ar);
   state.speed = pick(SPEEDS, raw.speed);
   state.accounts = pick(ACCOUNT_TIERS, raw.accounts);
+  state.map = pick(MAPS, raw.map);
   state.ref = String(raw.ref || '').toUpperCase();
   if (raw.qty) {
     Object.keys(state.qty).forEach((id) => {
@@ -466,7 +480,7 @@ function loadState() {
 }
 
 function syncInputs() {
-  ['server', 'ar', 'speed', 'accounts'].forEach((id) => {
+  ['server', 'ar', 'speed', 'accounts', 'map'].forEach((id) => {
     const el = $('#' + id);
     if (el) el.value = state[id];
   });
@@ -482,7 +496,7 @@ function quoteText() {
   const c = calculate();
   const L = [];
   L.push(`BÁO GIÁ — ${SHOP.name.toUpperCase()}`);
-  L.push(`${c.selServer.label} · ${c.selAr.label} · ${c.selSpeed.label} · ${c.selAcc.label}`);
+  L.push(`${c.selServer.label} · ${c.selAr.label} · ${c.selSpeed.label} · ${c.selAcc.label}${c.selMap ? ' · ' + c.selMap.label : ''}`);
   if (refInfo) L.push(`Mã ${refInfo.type === 'voucher' ? 'voucher' : 'giới thiệu'}: ${refInfo.code}`);
   L.push('--------------------------------');
   c.items.forEach((it) => L.push(`• ${it.svc.name} × ${it.qty} ${it.svc.unit}: ${vnd(it.total)}`));
@@ -534,6 +548,7 @@ function init() {
   buildSelect('ar', AR_TIERS);
   buildSelect('speed', SPEEDS);
   buildSelect('accounts', ACCOUNT_TIERS);
+  if (MAPS.length) buildSelect('map', MAPS);
   buildServiceRows();
   buildPresets();
 

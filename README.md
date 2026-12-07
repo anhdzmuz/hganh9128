@@ -24,7 +24,7 @@ HUONG-DAN-API.md      # hướng dẫn bật backend (5 phút, miễn phí)
 Mở `https://<user>.github.io/<repo>/admin.html`
 
 - Mật khẩu mặc định: **`caythue2026`** — đổi ngay ở tab **Thông tin shop**.
-- Sửa được: giá, **thêm/xoá/đổi thứ tự dịch vụ**, hệ số server/AR/tốc độ/số account,
+- Sửa được: giá, **thêm/xoá/đổi thứ tự dịch vụ**, **danh sách map (Bản đồ)**, hệ số server/AR/tốc độ/số account,
   gói nhanh, chiết khấu, mã giới thiệu, **kết nối API đơn hàng**, và **toàn bộ text trên trang**.
 - Thay đổi lưu **nháp trong trình duyệt** (`localStorage`). Bật “Áp dụng bản nháp cho trang chính”
   để xem trước ngay trên máy mình.
@@ -130,6 +130,7 @@ Chiết khấu cộng dồn nhưng chặn trần **30%**.
 - **Tự phát voucher** khi đơn chuyển *Đã thanh toán* + công cụ **tạo voucher** trong admin
 - **Trang quản trị** có mật khẩu: sửa giá, thêm/xoá dịch vụ, sửa text/UI, quản lý mã, xuất `prices.js`
 - **Gói nhanh**: chip "Gói tuần / Gói tháng / La Hoàn / Khám phá map…" chọn 1 phát ra báo giá
+- **Chọn map / khu vực** (Mondstadt, Liyue, Inazuma…) ngay trong form; admin thêm/sửa/xoá map ở tab **Bản đồ**
 - Tick dịch vụ + stepper số lượng, giá cập nhật realtime
 - Tự lưu lựa chọn vào `localStorage`
 - Responsive, hỗ trợ dark/light theo hệ thống

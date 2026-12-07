@@ -197,13 +197,20 @@ function orderPayload(c, info) {
     phone: info.phone,
     phoneKey: digits(info.phone),
     note: info.note,
-    items: c.items.map((it) => `${it.svc.name} ×${it.qty} ${it.svc.unit}`).join('; '),
+    items: c.items
+      .map(
+        (it) =>
+          `${it.svc.name} ×${it.qty} ${it.svc.unit}` +
+          (it.svc.id === 'explore' && c.selMap ? ` — Map: ${c.selMap.label}` : '')
+      )
+      .join('; '),
     subtotal: Math.round(c.subtotal),
     total: Math.round(c.total),
     server: c.selServer.label,
     ar: c.selAr.label,
     speed: c.selSpeed.label,
     accounts: c.selAcc.label,
+    map: c.selMap ? c.selMap.label : '',
     ref: (refInfo && refInfo.code) || '',
   };
 }
@@ -215,6 +222,7 @@ function formHtml(c) {
     <p class="hint">${esc(OT.orderHint || '')}</p>
     <div class="om-summary">
       <div><span>Tổng cộng</span><b>${vnd(c.total)}</b></div>
+      ${c.selMap ? `<div><span>Map / Khu vực</span><b>${esc(c.selMap.label)}</b></div>` : ''}
     </div>
     <label class="om-field">
       <span>Tên / tên nhân vật</span>
