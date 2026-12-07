@@ -130,7 +130,7 @@ Chiết khấu cộng dồn nhưng chặn trần **30%**.
 - **Tự phát voucher** khi đơn chuyển *Đã thanh toán* + công cụ **tạo voucher** trong admin
 - **Trang quản trị** có mật khẩu: sửa giá, thêm/xoá dịch vụ, sửa text/UI, quản lý mã, xuất `prices.js`
 - **Gói nhanh**: chip "Gói tuần / Gói tháng / La Hoàn / Khám phá map…" chọn 1 phát ra báo giá
-- **Chọn map / khu vực** (Mondstadt, Liyue, Inazuma…) ngay trong form; admin thêm/sửa/xoá map ở tab **Bản đồ**
+- **Chọn map / khu vực** ngay trong thẻ dịch vụ “Khám phá map” (Mondstadt, Liyue, Inazuma…); admin thêm/sửa/xoá map ở tab **Bản đồ**, bật/tắt ô chọn map cho từng dịch vụ ở tab **Dịch vụ**
 - Tick dịch vụ + stepper số lượng, giá cập nhật realtime
 - Tự lưu lựa chọn vào `localStorage`
 - Responsive, hỗ trợ dark/light theo hệ thống

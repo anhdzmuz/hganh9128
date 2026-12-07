@@ -143,6 +143,12 @@ function buildSelect(id, items) {
   });
 }
 
+function mapOptionsHtml(selected) {
+  return MAPS.map(
+    (m) => `<option value="${m.id}"${m.id === selected ? ' selected' : ''}>${m.label}</option>`
+  ).join('');
+}
+
 function buildServiceRows() {
   const wrap = $('#svc-list');
   wrap.innerHTML = SERVICES.map(
@@ -152,6 +158,14 @@ function buildServiceRows() {
         <div class="svc-name"><span>${s.name}</span></div>
         <div class="svc-desc">${s.desc || ''}</div>
         <div class="svc-price">Đơn giá: <b>${vnd(s.price)}</b> / ${s.per && s.per > 1 ? `${s.per}&nbsp;${s.unit}` : s.unit}</div>
+        ${
+          s.map && MAPS.length
+            ? `<div class="svc-map">
+                 <label class="svc-map-label" for="svc-map-${s.id}">Map / Khu vực</label>
+                 <select id="svc-map-${s.id}" data-map-select>${mapOptionsHtml(state.map)}</select>
+               </div>`
+            : ''
+        }
       </div>
       <div style="display:flex;align-items:center;gap:6px">
         <div class="stepper">
@@ -186,8 +200,19 @@ function buildServiceRows() {
         if (act === 'dec') setQty(cur === 0 ? 0 : Math.max(0, cur - svc.step));
         return;
       }
+      if (e.target.closest('.svc-map')) return;
       if (e.target.closest('.svc-main')) setQty(state.qty[id] > 0 ? 0 : svc.def);
     });
+
+    const mapSel = $('[data-map-select]', row);
+    if (mapSel) {
+      mapSel.addEventListener('click', (e) => e.stopPropagation());
+      mapSel.addEventListener('change', () => {
+        state.map = mapSel.value;
+        update();
+        save();
+      });
+    }
 
     input.addEventListener('change', () => setQty(input.value));
     input.addEventListener('click', (e) => e.stopPropagation());
@@ -312,7 +337,9 @@ function calculate() {
   const selAr = AR_TIERS.find((x) => x.id === state.ar) || AR_TIERS[0];
   const selSpeed = SPEEDS.find((x) => x.id === state.speed) || SPEEDS[0];
   const selAcc = ACCOUNT_TIERS.find((x) => x.id === state.accounts) || ACCOUNT_TIERS[0];
-  const selMap = MAPS.find((x) => x.id === state.map) || MAPS[0] || null;
+  // map chỉ có ý nghĩa khi khách chọn dịch vụ có bật chọn map
+  const mapInUse = SERVICES.some((s) => s.map && state.qty[s.id] > 0);
+  const selMap = mapInUse ? MAPS.find((x) => x.id === state.map) || MAPS[0] || null : null;
 
   const items = SERVICES.filter((s) => state.qty[s.id] > 0).map((s) => ({
     svc: s,
@@ -480,9 +507,12 @@ function loadState() {
 }
 
 function syncInputs() {
-  ['server', 'ar', 'speed', 'accounts', 'map'].forEach((id) => {
+  ['server', 'ar', 'speed', 'accounts'].forEach((id) => {
     const el = $('#' + id);
     if (el) el.value = state[id];
+  });
+  $$('[data-map-select]').forEach((el) => {
+    el.value = state.map;
   });
   const loyal = $('#loyal');
   if (loyal) loyal.checked = state.loyal;
@@ -548,7 +578,6 @@ function init() {
   buildSelect('ar', AR_TIERS);
   buildSelect('speed', SPEEDS);
   buildSelect('accounts', ACCOUNT_TIERS);
-  if (MAPS.length) buildSelect('map', MAPS);
   buildServiceRows();
   buildPresets();
 

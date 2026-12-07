@@ -185,6 +185,7 @@ window.SITE = {
       "price": 280000,
       "per": 1,
       "unit": "vùng",
+      "map": true,
       "min": 1,
       "step": 1,
       "def": 1,

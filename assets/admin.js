@@ -144,6 +144,9 @@ function renderServices() {
         ${F('Phút công / đơn vị (tính ETA)', `services.${i}.minPerUnit`, { type: 'number', step: 0.5 })}
         ${TA('Mô tả ngắn', `services.${i}.desc`)}
       </div>
+      <label class="toggle-row" style="margin-top:10px">
+        <input type="checkbox" data-path="services.${i}.map" /> Hiện ô chọn <b>Map / Khu vực</b> trong thẻ dịch vụ này
+      </label>
     </div>`
     )
     .join('')}
@@ -834,6 +837,7 @@ const DEFAULTS = {
     step: 1,
     def: 1,
     minPerUnit: 30,
+    map: false,
   }),
   presets: () => ({ label: 'Gói mới', qty: {} }),
   maps: () => ({ id: uid('map'), label: 'Map mới' }),
