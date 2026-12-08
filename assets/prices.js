@@ -6,8 +6,9 @@ window.SITE = {
     "hotline": "09xx xxx xxx",
     "zalo": "https://zalo.me/09xxxxxxxx",
     "discord": "https://discord.gg/xxxxxxx",
-    "minutesPerDay": 240,
-    "quoteValidDays": 7,
+    "minutesPerDay": 0,
+    "depositPercent": 0,
+    "quoteValidDays": 0,
     "adminPassHash": "c8bf24ba4e30e9cc53060309f94a469682a8266f1f2f32936434f8b25486a486",
     "bank": {
       "name": "",
@@ -23,18 +24,18 @@ window.SITE = {
     },
     {
       "id": "eu",
-      "label": "Châu Âu (EU)",
+      "label": "EU",
       "factor": 1
     },
     {
       "id": "na",
-      "label": "Bắc Mỹ (NA)",
-      "factor": 1.05
+      "label": "NA",
+      "factor": 1
     },
     {
       "id": "tw",
       "label": "TW / HK / MO",
-      "factor": 1.05
+      "factor": 1
     }
   ],
   "arTiers": [
@@ -51,7 +52,7 @@ window.SITE = {
     {
       "id": "ar3",
       "label": "AR 35 – 45",
-      "factor": 1.1
+      "factor": 1.08
     },
     {
       "id": "ar4",
@@ -68,42 +69,33 @@ window.SITE = {
     {
       "id": "fast",
       "label": "Update...",
-      "factor": 1.2
+      "factor": 1
     },
     {
       "id": "rush",
       "label": "Update..",
-      "factor": 1.5
+      "factor": 1
     }
   ],
   "accounts": [
     {
       "id": "acc1",
-      "label": "1 account",
+      "label": "1 Account",
       "factor": 1,
       "count": 1
     },
     {
       "id": "acc2",
-      "label": "2 account",
+      "label": "2 Account",
       "factor": 1.94,
       "count": 2
     },
     {
       "id": "acc3",
-      "label": "3 account trở lên",
+      "label": "3 Account trở lên",
       "factor": 2.82,
       "count": 3
     }
-  ],
-  "maps": [
-    { "id": "mondstadt", "label": "Mondstadt" },
-    { "id": "liyue", "label": "Liyue" },
-    { "id": "inazuma", "label": "Inazuma" },
-    { "id": "sumeru", "label": "Sumeru" },
-    { "id": "fontaine", "label": "Fontaine" },
-    { "id": "natlan", "label": "Natlan" },
-    { "id": "snezhnaya", "label": "Snezhnaya" }
   ],
   "services": [
     {
@@ -167,31 +159,6 @@ window.SITE = {
       "minPerUnit": 8
     },
     {
-      "id": "abyss",
-      "name": "La Hoàn Thâm Cảnh",
-      "desc": "Full 9 sao tầng 9–12, có quay video bằng chứng từng tầng",
-      "price": 180000,
-      "per": 1,
-      "unit": "lần",
-      "min": 1,
-      "step": 1,
-      "def": 1,
-      "minPerUnit": 90
-    },
-    {
-      "id": "explore",
-      "name": "Khám phá map 100%",
-      "desc": "Mở rương, thần đồng, dịch chuyển, nhiệm vụ thế giới trong vùng",
-      "price": 280000,
-      "per": 1,
-      "unit": "vùng",
-      "map": true,
-      "min": 1,
-      "step": 1,
-      "def": 1,
-      "minPerUnit": 240
-    },
-    {
       "id": "quest",
       "name": "Nhiệm vụ Ma Thần / Thế Giới",
       "desc": "Chạy theo đúng thứ tự, không skip thoại nếu khách yêu cầu",
@@ -202,6 +169,30 @@ window.SITE = {
       "step": 1,
       "def": 1,
       "minPerUnit": 45
+    },
+    {
+      "id": "explore",
+      "name": "Khám phá map 100%",
+      "desc": "Mở rương, thần đồng, dịch chuyển, nhiệm vụ thế giới trong vùng",
+      "price": 280000,
+      "per": 1,
+      "unit": "vùng",
+      "min": 1,
+      "step": 1,
+      "def": 1,
+      "minPerUnit": 240
+    },
+    {
+      "id": "abyss",
+      "name": "La Hoàn Thâm Cảnh",
+      "desc": "Full 9 sao tầng 9–12, có quay video bằng chứng từng tầng",
+      "price": 180000,
+      "per": 1,
+      "unit": "lần",
+      "min": 1,
+      "step": 1,
+      "def": 1,
+      "minPerUnit": 90
     },
     {
       "id": "bp",
@@ -306,8 +297,8 @@ window.SITE = {
         "label": "phí ẩn / phí phát sinh"
       },
       {
-        "value": "100%",
-        "label": "hoàn nếu lỗi từ shop"
+        "value": "50%",
+        "label": "đặt cọc, hoàn nếu không đúng cam kết"
       },
       {
         "value": "24/7",
@@ -351,9 +342,9 @@ window.SITE = {
         "title": "Quy trình 4 bước",
         "items": [
           "<b>1.</b> Chọn dịch vụ, gửi link báo giá qua Zalo.",
-          "<b>2.</b> Xác nhận khung giờ chạy.",
+          "<b>2.</b> Đặt cọc 50%, xác nhận khung giờ chạy.",
           "<b>3.</b> Nhận ảnh/video cập nhật mỗi ngày trong group riêng.",
-          "<b>4.</b> Nghiệm thu và thanh toán."
+          "<b>4.</b> Nghiệm thu, thanh toán phần còn lại."
         ]
       },
       {
@@ -368,7 +359,7 @@ window.SITE = {
       {
         "title": "Hoàn tiền",
         "items": [
-          "Huỷ trước khi bắt đầu: hoàn 100% phí đã thanh toán.",
+          "Huỷ trước khi bắt đầu: hoàn 100% tiền cọc.",
           "Huỷ giữa chừng: hoàn theo phần trăm công chưa làm.",
           "Bảo trì server / mất mạng: dời lịch, không tính phí."
         ]
@@ -406,5 +397,35 @@ window.SITE = {
     "prefix": "SHAWTY",
     "autoRef": false,
     "currency": "₫"
-  }
+  },
+  "maps": [
+    {
+      "id": "mondstadt",
+      "label": "Mondstadt"
+    },
+    {
+      "id": "liyue",
+      "label": "Liyue"
+    },
+    {
+      "id": "inazuma",
+      "label": "Inazuma"
+    },
+    {
+      "id": "sumeru",
+      "label": "Sumeru"
+    },
+    {
+      "id": "fontaine",
+      "label": "Fontaine"
+    },
+    {
+      "id": "natlan",
+      "label": "Natlan"
+    },
+    {
+      "id": "snezhnaya",
+      "label": "Snezhnaya"
+    }
+  ]
 };
