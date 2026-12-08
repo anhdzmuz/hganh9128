@@ -1,11 +1,11 @@
 window.SITE = {
   "version": 1,
   "shop": {
-    "name": "Shawty Land",
+    "name": "- Shawty Land -",
     "tagline": "An Toàn - Chất Lượng",
-    "hotline": "09xx xxx xxx",
-    "zalo": "https://zalo.me/09xxxxxxxx",
-    "discord": "https://discord.gg/xxxxxxx",
+    "hotline": "0393739128",
+    "zalo": "https://zalo.me/0393739128",
+    "discord": "https://discord.gg/WTfrRG7xF",
     "minutesPerDay": 0,
     "depositPercent": 0,
     "quoteValidDays": 0,
@@ -87,88 +87,77 @@ window.SITE = {
     {
       "id": "acc2",
       "label": "2 Account",
-      "factor": 1.94,
+      "factor": 1.96,
       "count": 2
     },
     {
       "id": "acc3",
       "label": "3 Account trở lên",
-      "factor": 2.82,
+      "factor": 2.96,
       "count": 3
     }
   ],
   "services": [
     {
       "id": "daily",
-      "name": "Ủy thác hàng ngày",
-      "desc": "4 ủy thác + nhận thưởng BP + quán rượu + điểm danh Hoyolab",
-      "price": 8000,
+      "name": "Daily , Chăm Acc",
+      "desc": "Làm 4 Uỷ Thác , Nhận Thưởng , Xả Nhựa Hàng Ngày",
+      "price": 4000,
       "per": 1,
       "unit": "ngày",
-      "min": 1,
+      "min": 7,
       "step": 1,
       "def": 7,
-      "minPerUnit": 20
+      "minPerUnit": 0
     },
     {
       "id": "resin",
-      "name": "Đốt nhựa",
-      "desc": "Dùng hết nhựa mỗi ngày, farm theo yêu cầu (tinh luyện / sách / vàng)",
-      "price": 1200,
-      "per": 60,
-      "unit": "nhựa",
-      "min": 60,
-      "step": 60,
-      "def": 120,
-      "minPerUnit": 1.5
+      "name": "Xả Nhựa , Fram Thánh Di Vật",
+      "desc": "Fram Thánh Vi Vật Theo Yêu Cầu Của Bạn ( Nên Đặt Vào 10 Ngày Đầu Ảo Cảnh Mới )",
+      "price": 500,
+      "per": 1,
+      "unit": "Nhựa Dễ Vỡ",
+      "min": 20,
+      "step": 10,
+      "def": 20,
+      "minPerUnit": 0
     },
     {
       "id": "domain",
-      "name": "Farm thánh di vật",
-      "desc": "Chạy domain theo set khách chỉ định, giữ lại đồ có substat tốt",
+      "name": "Xả Nhựa",
+      "desc": "Xả Theo Yêu Cầu",
       "price": 500,
       "per": 1,
-      "unit": "lượt",
-      "min": 20,
-      "step": 20,
-      "def": 40,
-      "minPerUnit": 3
-    },
-    {
-      "id": "leyline",
-      "name": "Ley Line (nhựa vàng / xanh)",
-      "desc": "Farm Mora hoặc sách kinh nghiệm",
-      "price": 900,
-      "per": 1,
-      "unit": "lượt",
-      "min": 20,
-      "step": 20,
-      "def": 40,
-      "minPerUnit": 2.5
+      "unit": "60 Nhựa",
+      "min": 6000,
+      "step": 120,
+      "def": 1200,
+      "minPerUnit": 0
     },
     {
       "id": "weekly",
-      "name": "Boss tuần",
-      "desc": "3 boss tuần, chọn boss theo nhu cầu nâng thiên phú",
-      "price": 12000,
+      "name": "Boss Tuần",
+      "desc": "Boss Tuần Theo Thiên Phú Nhân Vật - Không Đảm Bảo Ra Cái Bạn Cần Nhé =))",
+      "price": 3000,
       "per": 1,
-      "unit": "lượt",
-      "min": 1,
+      "unit": "Boss",
+      "min": 3,
       "step": 1,
       "def": 3,
-      "minPerUnit": 8
+      "minPerUnit": 0
     },
     {
       "id": "quest",
-      "name": "Nhiệm vụ Ma Thần / Thế Giới",
+      "name": "Nhiệm vụ Ma Thần",
       "desc": "Chạy theo đúng thứ tự, không skip thoại nếu khách yêu cầu",
-      "price": 45000,
+      "price": 0,
       "per": 1,
       "unit": "nhiệm vụ",
       "min": 1,
       "step": 1,
       "def": 1,
-      "minPerUnit": 45
+      "minPerUnit": 45,
+      "map": true
     },
     {
       "id": "explore",
@@ -180,71 +169,46 @@ window.SITE = {
       "min": 1,
       "step": 1,
       "def": 1,
-      "minPerUnit": 240
+      "minPerUnit": 240,
+      "map": true
     },
     {
       "id": "abyss",
       "name": "La Hoàn Thâm Cảnh",
-      "desc": "Full 9 sao tầng 9–12, có quay video bằng chứng từng tầng",
-      "price": 180000,
+      "desc": "Tầng 1 -> 8 Và Tầng 9 -> 12",
+      "price": 15000,
       "per": 1,
-      "unit": "lần",
+      "unit": "Giai Đoạn",
       "min": 1,
       "step": 1,
       "def": 1,
-      "minPerUnit": 90
-    },
-    {
-      "id": "bp",
-      "name": "Cày Battle Pass",
-      "desc": "Làm hết nhiệm vụ BP tuần + sự kiện",
-      "price": 20000,
-      "per": 1,
-      "unit": "cấp",
-      "min": 5,
-      "step": 5,
-      "def": 10,
-      "minPerUnit": 12
+      "minPerUnit": 0
     }
   ],
   "presets": [
     {
-      "label": "Gói tuần",
-      "qty": {
-        "daily": 7,
-        "resin": 120
-      }
-    },
-    {
-      "label": "Gói tháng",
+      "label": "Daily 30 Ngày",
       "qty": {
         "daily": 30,
-        "resin": 120
+        "resin": 1
       }
     },
     {
-      "label": "La Hoàn 9★",
+      "label": "La Hoàn 12★",
       "qty": {
         "abyss": 1
       }
     },
     {
-      "label": "Khám phá map",
+      "label": "Chạy Map",
       "qty": {
         "explore": 1
       }
     },
     {
-      "label": "Farm thánh di vật",
+      "label": "Farm Thánh Di Vật",
       "qty": {
         "domain": 120
-      }
-    },
-    {
-      "label": "Cày Battle Pass",
-      "qty": {
-        "bp": 20,
-        "daily": 7
       }
     }
   ],
@@ -252,29 +216,29 @@ window.SITE = {
     "longTerm": [
       {
         "minDays": 30,
-        "percent": 12,
+        "percent": 2,
         "label": "Gói tháng (≥30 ngày)"
       },
       {
         "minDays": 14,
-        "percent": 5,
+        "percent": 2,
         "label": "Gói 2 tuần (≥14 ngày)"
       },
       {
         "minDays": 7,
-        "percent": 0,
+        "percent": 1,
         "label": "Gói tuần (≥7 ngày)"
       }
     ],
     "combo": [
       {
         "minServices": 5,
-        "percent": 8,
+        "percent": 10,
         "label": "Combo 5+ dịch vụ"
       },
       {
         "minServices": 3,
-        "percent": 5,
+        "percent": 4,
         "label": "Combo 3+ dịch vụ"
       }
     ],
@@ -325,43 +289,40 @@ window.SITE = {
     "refRemove": "Bỏ mã",
     "voucherTitle": "Tặng voucher cho người giới thiệu",
     "voucherText": "Sau khi đơn của bạn được thanh toán, người giới thiệu bạn sẽ nhận voucher giảm giá cho đơn kế tiếp. Nhớ gửi kèm mã trong báo giá cho shop.",
-    "orderBtn": "Tạo đơn & nhận mã đơn",
+    "orderBtn": "Tạo Đơn",
     "orderTitle": "Tạo đơn — nhận mã đơn",
-    "orderHint": "Điền tên và số điện thoại (Zalo). Shop sẽ xác nhận kèm mã đơn trước khi bạn thanh toán.",
-    "orderSuccess": "Đã tạo đơn. Gửi mã đơn cho shop qua Zalo/Discord để xác nhận và thanh toán.",
-    "orderNote": "Mã đơn dùng để tra cứu và đối chiếu khi thanh toán. Giữ mã, không chia sẻ công khai.",
+    "orderHint": "Tên Người Thuê",
+    "orderSuccess": "Đã Tạo Đơn - Copy Mã Đơn Rồi Liên Hệ Qua Discord / Zalo Để Xác Nhận",
+    "orderNote": "Mã Dùng Để Tra Cứu Trạng Thái Và Xác Nhận Đơn",
     "orderNoApi": "Chưa nối Google Sheet nên đơn chỉ lưu trên trình duyệt này. Xem HUONG-DAN-API.md để lưu đơn thật.",
-    "refShareTitle": "Mã giới thiệu của bạn",
-    "refShareNote": "Gửi link này cho bạn bè — họ được giảm 5% ngay, bạn nhận voucher 5% cho đơn sau.",
-    "historyTitle": "Tra cứu đơn hàng",
-    "historyNote": "Nhập số điện thoại đã dùng khi tạo đơn để xem lịch sử đơn và mã giới thiệu của bạn.",
+    "refShareTitle": "Mã Giới Thiệu Của Bạn",
+    "refShareNote": "Gửi Link Cho Bạn Bè , Bạn Nhận Voucher Giảm 5%",
+    "historyTitle": "Tra Cứu Đơn",
+    "historyNote": "Nhập số điện thoại để xem lịch sử , trạng thái đơn",
     "policyTitle": "Quy trình & chính sách",
     "policyNote": "Biết trước để không phát sinh tranh chấp.",
     "policyCards": [
       {
-        "title": "Quy trình 4 bước",
+        "title": "Cách Xác Nhận Đơn , Quy Trình",
         "items": [
-          "<b>1.</b> Chọn dịch vụ, gửi link báo giá qua Zalo.",
-          "<b>2.</b> Đặt cọc 50%, xác nhận khung giờ chạy.",
-          "<b>3.</b> Nhận ảnh/video cập nhật mỗi ngày trong group riêng.",
-          "<b>4.</b> Nghiệm thu, thanh toán phần còn lại."
+          "<b>1.</b> Chọn Dịch Vụ -> Tạo Mã Đơn",
+          "<b>2.</b> Gửi Mã Đơn Qua Zalo/Discord",
+          "<b>3.</b> Xác Nhận + Chuyển Phí Cày",
+          "<b>4.</b> Nhận Ngày Dự Kiến Trả Kèo",
+          "<b>5.</b> Trả Tài Khoản Về Tay Khách"
         ]
       },
       {
-        "title": "Cam kết",
+        "title": "Lưu Ý",
         "items": [
-          "Không dùng tool can thiệp bộ nhớ game, không nạp tiền hộ.",
-          "Không đổi mật khẩu, không đụng nguyên thạch / vũ khí 5 sao.",
-          "Đăng xuất và xoá thông tin đăng nhập ngay khi xong đơn.",
-          "Trễ hạn do lỗi của shop: hoàn 100% phần chưa làm."
+          "- Sử Dụng Tool Nên Rủi Ro Phải Chấp Nhận"
         ]
       },
       {
-        "title": "Hoàn tiền",
+        "title": "Chính Sách Hoàn Tiền",
         "items": [
-          "Huỷ trước khi bắt đầu: hoàn 100% tiền cọc.",
-          "Huỷ giữa chừng: hoàn theo phần trăm công chưa làm.",
-          "Bảo trì server / mất mạng: dời lịch, không tính phí."
+          "Hủy Kèo Trước Khi Làm : Mất 20% Phí",
+          "Huỷ Kèo Khi Đã Làm: Mất 40% Phí"
         ]
       }
     ],
@@ -400,32 +361,40 @@ window.SITE = {
   },
   "maps": [
     {
-      "id": "mondstadt",
+      "id": "MOND",
       "label": "Mondstadt"
     },
     {
-      "id": "liyue",
+      "id": "LYE",
       "label": "Liyue"
     },
     {
-      "id": "inazuma",
-      "label": "Inazuma"
+      "id": "INZ",
+      "label": "INAZUMA"
     },
     {
-      "id": "sumeru",
+      "id": "SMR",
       "label": "Sumeru"
     },
     {
-      "id": "fontaine",
+      "id": "FOT",
       "label": "Fontaine"
     },
     {
-      "id": "natlan",
+      "id": "NATL",
       "label": "Natlan"
     },
     {
-      "id": "snezhnaya",
+      "id": "SNEZ",
       "label": "Snezhnaya"
+    },
+    {
+      "id": "TNCL",
+      "label": "Trầm Ngọc Cốc"
+    },
+    {
+      "id": "VDSL",
+      "label": "Vực Đá Sâu ( Trên + Dưới )"
     }
   ]
 };
