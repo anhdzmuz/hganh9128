@@ -42,7 +42,7 @@ window.SITE = {
     {
       "id": "ar1",
       "label": "AR 1 – 26",
-      "factor": 0.95
+      "factor": 1
     },
     {
       "id": "ar2",
@@ -52,12 +52,12 @@ window.SITE = {
     {
       "id": "ar3",
       "label": "AR 35 – 45",
-      "factor": 1.08
+      "factor": 1
     },
     {
       "id": "ar4",
       "label": "AR 45 – 60",
-      "factor": 1.2
+      "factor": 1
     }
   ],
   "speeds": [
@@ -150,13 +150,13 @@ window.SITE = {
       "id": "quest",
       "name": "Nhiệm vụ Ma Thần",
       "desc": "Chạy theo đúng thứ tự, không skip thoại nếu khách yêu cầu",
-      "price": 0,
+      "price": 15000,
       "per": 1,
-      "unit": "nhiệm vụ",
+      "unit": "1 Màn",
       "min": 1,
       "step": 1,
       "def": 1,
-      "minPerUnit": 45,
+      "minPerUnit": 0,
       "map": true
     },
     {
@@ -185,33 +185,7 @@ window.SITE = {
       "minPerUnit": 0
     }
   ],
-  "presets": [
-    {
-      "label": "Daily 30 Ngày",
-      "qty": {
-        "daily": 30,
-        "resin": 1
-      }
-    },
-    {
-      "label": "La Hoàn 12★",
-      "qty": {
-        "abyss": 1
-      }
-    },
-    {
-      "label": "Chạy Map",
-      "qty": {
-        "explore": 1
-      }
-    },
-    {
-      "label": "Farm Thánh Di Vật",
-      "qty": {
-        "domain": 120
-      }
-    }
-  ],
+  "presets": [],
   "discounts": {
     "longTerm": [
       {
